@@ -1,0 +1,24 @@
+# Kebergantungan
+node_modules/
+
+# Rahsia & persekitaran setempat — JANGAN commit
+.env
+.env.*
+!.env.example
+supabase/functions/.env
+*.pem
+*.key
+
+# Fail dijana semasa build (mengandungi URL/kunci awam projek)
+public/js/config.js
+
+# Netlify / editor / OS
+.netlify/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Log & data ujian sementara
+*.log
+.tmp/

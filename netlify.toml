@@ -1,0 +1,11 @@
+# Konfigurasi Netlify untuk RPT Generator 2027.
+# Pengepala keselamatan (CSP dll.) ditakrifkan dalam public/_headers.
+
+[build]
+  publish = "public"
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Netlify memaparkan public/404.html secara automatik untuk halaman yang tidak wujud.
