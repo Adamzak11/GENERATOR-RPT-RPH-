@@ -76,12 +76,20 @@ export function resolveSafePath(urlPath) {
   return full;
 }
 
-export function createDevServer() {
+/**
+ * @param {{ configJs?: string }} [opts] configJs: kandungan ganti untuk /js/config.js
+ *   (digunakan oleh ujian hujung-ke-hujung supaya aplikasi bersambung ke tumpukan setempat).
+ */
+export function createDevServer(opts = {}) {
   const headers = devHeaders();
   return createServer(async (req, res) => {
     for (const [k, v] of Object.entries(headers)) res.setHeader(k, v);
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405, { Allow: 'GET, HEAD' }).end();
+      return;
+    }
+    if (opts.configJs && (req.url || '').split('?')[0] === '/js/config.js') {
+      res.writeHead(200, { 'Content-Type': MIME['.js'], 'Cache-Control': 'no-cache' }).end(opts.configJs);
       return;
     }
     const send404 = async () => {

@@ -17,7 +17,9 @@ const BASE = join(tmpdir(), 'rpt-rph-pgtest');
 const DATA = join(BASE, 'data');
 const SOCK = BASE;
 const PORT = '54329';
-const DB = 'rpt_test';
+export const DB = 'rpt_test';
+export const SOCKET_DIR = BASE;
+export const PG_PORT = PORT;
 
 function findBin(name) {
   const candidates = ['/usr/lib/postgresql/17/bin', '/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/15/bin', '/usr/local/bin', '/usr/bin'];
@@ -67,13 +69,19 @@ export function migrationFiles() {
   return readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().map((f) => join(dir, f));
 }
 
-export function resetDb() {
+export function resetDb(db = DB) {
   ensureServer();
-  psql('postgres', ['-c', `drop database if exists ${DB} with (force)`]);
-  psql('postgres', ['-c', `create database ${DB}`]);
-  psql(DB, ['-f', join(ROOT, 'supabase', 'tests', 'supabase-stub.sql')]);
-  for (const f of migrationFiles()) psql(DB, ['-f', f]);
-  psql(DB, ['-f', join(ROOT, 'supabase', 'tests', 'helpers.sql')]);
+  psql('postgres', ['-c', `drop database if exists ${db} with (force)`]);
+  psql('postgres', ['-c', `create database ${db}`]);
+  psql(db, ['-f', join(ROOT, 'supabase', 'tests', 'supabase-stub.sql')]);
+  for (const f of migrationFiles()) psql(db, ['-f', f]);
+  psql(db, ['-f', join(ROOT, 'supabase', 'tests', 'helpers.sql')]);
+}
+
+/** Jalankan SQL dan pulangkan baris sebagai teks (lajur dipisahkan oleh tab). */
+export function sqlRows(db, query) {
+  const r = psql(db, ['-At', '-F', '\t', '-c', query]);
+  return r.stdout.split('\n').filter((l) => l.length).map((l) => l.split('\t'));
 }
 
 export function testFiles() {
@@ -81,8 +89,8 @@ export function testFiles() {
   return readdirSync(dir).filter((f) => f.endsWith('.test.sql')).sort().map((f) => join(dir, f));
 }
 
-export function runSqlTest(file) {
-  return psql(DB, ['-f', file], { allowFail: true });
+export function runSqlTest(file, db = DB) {
+  return psql(db, ['-f', file], { allowFail: true });
 }
 
 export function stop() {

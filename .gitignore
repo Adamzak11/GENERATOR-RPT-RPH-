@@ -21,3 +21,4 @@ Thumbs.db
 # Log & data ujian sementara
 *.log
 .tmp/
+.tools/
