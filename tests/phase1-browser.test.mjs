@@ -39,22 +39,21 @@ test('laman utama dimuat tanpa ralat konsol atau pelanggaran CSP', { skip }, asy
   await page.goto(base + '/', { waitUntil: 'load' });
   await page.waitForFunction(() => document.readyState === 'complete');
   assert.equal(await page.locator('h1').count(), 1);
-  // config.js mungkin tiada (404) dalam ujian; itu bukan pelanggaran CSP.
-  const real = errors.filter((e) => !/config\.js|Failed to load resource/.test(e));
-  assert.deepEqual(real, []);
+  assert.deepEqual(errors, []);
   await page.close();
 });
 
-test('banner amaran dipaparkan jika Supabase belum dikonfigurasi', { skip }, async () => {
+test('banner dipaparkan mengikut status konfigurasi', { skip }, async () => {
+  const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } = await import('../public/js/config.js');
   const page = await browser.newPage();
   await page.goto(base + '/');
   const banner = page.locator('#status-banner');
-  const cfg = await page.evaluate(() => window.RPT_CONFIG && window.RPT_CONFIG.configured);
-  if (!cfg) {
+  if (!SUPABASE_URL && !SUPABASE_PUBLISHABLE_KEY) {
     await banner.waitFor({ state: 'visible' });
     assert.match(await banner.textContent(), /belum dikonfigurasi/);
   } else {
-    assert.equal(await banner.isHidden(), true);
+    await page.waitForLoadState('load');
+    assert.equal(await banner.isHidden(), true, await banner.textContent());
   }
   await page.close();
 });

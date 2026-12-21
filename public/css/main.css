@@ -94,3 +94,5 @@ a:hover { color: var(--c-primary-dark); }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+.banner-error { background: #fde2e1; color: #8a1c14; }

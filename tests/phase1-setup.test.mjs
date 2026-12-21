@@ -6,7 +6,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { buildConfig, validatePublicKey, validateSupabaseUrl, renderConfig } from '../scripts/build-config.mjs';
+import { checkConfig, validatePublicKey, validateSupabaseUrl } from '../public/js/core/config-guard.js';
+import * as publicConfig from '../public/js/config.js';
 import { scanText } from '../scripts/check-secrets.mjs';
 import { createDevServer, resolveSafePath, parseGlobalHeaders, PUBLIC_DIR } from '../scripts/dev-server.mjs';
 
@@ -20,10 +21,12 @@ const VALID_URL = 'https://abcdefghijklmnopqrst.supabase.co';
 
 describe('Struktur projek', () => {
   const required = [
-    'package.json', 'netlify.toml', '.gitignore', '.env.example', 'README.md',
+    'package.json', '.gitignore', '.env.example', 'README.md',
     'docs/ARKITEKTUR.md', 'supabase/config.jsonc',
     'public/index.html', 'public/404.html', 'public/_headers', 'public/css/main.css', 'public/js/app.js',
-    'scripts/build-config.mjs', 'scripts/check-secrets.mjs', 'scripts/dev-server.mjs',
+    'public/js/config.js', 'public/js/core/config-guard.js',
+    'scripts/check-secrets.mjs', 'scripts/dev-server.mjs',
+    'docs/PANGKALAN-DATA.md', 'docs/PELAN-PEMBANGUNAN.md', 'docs/AKAUN-DAN-KONFIGURASI.md',
   ];
   for (const f of required) {
     test(`fail wujud: ${f}`, () => assert.ok(existsSync(join(ROOT, f)), `${f} tiada`));
@@ -31,7 +34,7 @@ describe('Struktur projek', () => {
 
   test('.gitignore melindungi rahsia dan fail dijana', () => {
     const gi = read('.gitignore');
-    for (const p of ['.env', 'public/js/config.js', 'supabase/functions/.env', 'node_modules/']) {
+    for (const p of ['.env', 'supabase/functions/.env', 'node_modules/']) {
       assert.ok(gi.includes(p), `.gitignore tiada ${p}`);
     }
   });
@@ -39,13 +42,13 @@ describe('Struktur projek', () => {
   test('.env tidak dijejak oleh git', () => {
     const tracked = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split('\n');
     assert.ok(!tracked.some((f) => /(^|\/)\.env$/.test(f)), '.env dijejak oleh git!');
-    assert.ok(!tracked.includes('public/js/config.js'), 'config.js dijana tidak patut dijejak');
   });
 
-  test('netlify.toml menerbitkan folder public dan menjalankan build', () => {
-    const t = read('netlify.toml');
-    assert.match(t, /publish\s*=\s*"public"/);
-    assert.match(t, /command\s*=\s*"npm run build"/);
+  test('tiada langkah build (deployment ZIP manual folder public/)', () => {
+    const pkg = JSON.parse(read('package.json'));
+    assert.equal(pkg.scripts.build, undefined, 'skrip build tidak dibenarkan');
+    assert.ok(!existsSync(join(ROOT, 'netlify.toml')), 'netlify.toml tidak digunakan untuk deployment manual');
+    assert.ok(!pkg.dependencies, 'frontend tidak boleh bergantung pada pakej npm');
   });
 });
 
@@ -90,7 +93,7 @@ describe('Pengepala keselamatan (public/_headers)', () => {
   });
 });
 
-describe('build-config: hanya kunci AWAM dibenarkan ke pelayar', () => {
+describe('config-guard: hanya kunci AWAM dibenarkan ke pelayar', () => {
   test('menolak kunci secret baharu (sb_secret_)', () => {
     assert.match(validatePublicKey('sb_secret_' + 'x'.repeat(30)), /SECRET/);
   });
@@ -111,26 +114,24 @@ describe('build-config: hanya kunci AWAM dibenarkan ke pelayar', () => {
     assert.ok(validateSupabaseUrl('https://evil.example.com'));
     assert.ok(validateSupabaseUrl(VALID_URL + '/rest/v1'));
   });
-  test('build produksi GAGAL jika konfigurasi kosong', () => {
-    assert.equal(buildConfig({ CONTEXT: 'production' }).ok, false);
+  test('konfigurasi kosong = mod pembangunan (bukan ralat)', () => {
+    const r = checkConfig({ url: '', key: '' });
+    assert.equal(r.configured, false);
+    assert.deepEqual(r.errors, []);
   });
-  test('build setempat tanpa konfigurasi dibenarkan dengan amaran', () => {
-    const r = buildConfig({});
-    assert.equal(r.ok, true);
-    assert.equal(r.config.configured, false);
-    assert.ok(r.warning);
+  test('kunci service_role menyebabkan aplikasi TIDAK bersambung', () => {
+    const r = checkConfig({ url: VALID_URL, key: fakeJwt({ role: 'service_role' }) });
+    assert.equal(r.configured, false);
+    assert.equal(r.errors.length, 1);
   });
-  test('build produksi GAGAL dengan kunci service_role', () => {
-    const r = buildConfig({ CONTEXT: 'production', SUPABASE_URL: VALID_URL, SUPABASE_ANON_KEY: fakeJwt({ role: 'service_role' }) });
-    assert.equal(r.ok, false);
+  test('konfigurasi sah diterima dan dibersihkan', () => {
+    const r = checkConfig({ url: VALID_URL + '/', key: fakeJwt({ role: 'anon' }) });
+    assert.equal(r.configured, true);
+    assert.equal(r.supabaseUrl, VALID_URL);
   });
-  test('konfigurasi sah dihasilkan dan di-escape', () => {
-    const r = buildConfig({ SUPABASE_URL: VALID_URL + '/', SUPABASE_ANON_KEY: fakeJwt({ role: 'anon' }) });
-    assert.equal(r.ok, true);
-    assert.equal(r.config.supabaseUrl, VALID_URL);
-    const js = renderConfig({ x: '</script><script>alert(1)</script>' });
-    assert.ok(!js.includes('</script>'));
-    assert.match(js, /Object\.freeze/);
+  test('public/js/config.js semasa tidak mengandungi kunci rahsia', () => {
+    const r = checkConfig({ url: publicConfig.SUPABASE_URL, key: publicConfig.SUPABASE_PUBLISHABLE_KEY });
+    assert.deepEqual(r.errors, [], r.errors.join(' '));
   });
 });
 
@@ -181,7 +182,7 @@ describe('Pelayan pembangunan', () => {
     assert.match(r.headers.get('content-type'), /text\/html/);
     assert.match(r.headers.get('content-security-policy'), /default-src 'self'/);
     assert.equal(r.headers.get('x-frame-options'), 'DENY');
-    assert.match(await r.text(), /RPT Generator/);
+    assert.match(await r.text(), /RPT &amp; RPH Generator 2027/);
   });
 
   test('404 untuk fail tiada dan traversal', async () => {

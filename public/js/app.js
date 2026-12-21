@@ -1,15 +1,14 @@
-// RPT Generator 2027 — skrip utama halaman awam.
-// Membaca konfigurasi awam (window.RPT_CONFIG) yang dijana oleh scripts/build-config.mjs.
-'use strict';
+// RPT & RPH Generator 2027 — skrip halaman awam.
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.js';
+import { checkConfig } from './core/config-guard.js';
 
-(function () {
-  const cfg = window.RPT_CONFIG;
-  const banner = document.getElementById('status-banner');
-  if (!banner) return;
+const config = checkConfig({ url: SUPABASE_URL, key: SUPABASE_PUBLISHABLE_KEY });
+const banner = document.getElementById('status-banner');
 
-  if (!cfg || !cfg.configured) {
-    banner.textContent = 'Mod pembangunan: sambungan Supabase belum dikonfigurasi.';
-    banner.classList.add('banner-warning');
-    banner.hidden = false;
-  }
-})();
+if (banner && !config.configured) {
+  banner.textContent = config.errors.length
+    ? 'Ralat konfigurasi: ' + config.errors.join(' ')
+    : 'Mod pembangunan: sambungan Supabase belum dikonfigurasi.';
+  banner.classList.add(config.errors.length ? 'banner-error' : 'banner-warning');
+  banner.hidden = false;
+}

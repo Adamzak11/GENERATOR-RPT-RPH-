@@ -1,42 +1,40 @@
-# RPT Generator 2027
+# RPT & RPH Generator 2027
 
-Aplikasi web untuk guru menjana dan mengurus **Rancangan Pengajaran Tahunan (RPT)** bagi
-**Tahun 1 Sekolah Kebangsaan (SK)** dan **Program Pendidikan Khas Integrasi (PPKI)**,
-berdasarkan dokumen kurikulum rasmi yang telah disahkan.
+Aplikasi web untuk guru menjana, mengedit, menyimpan dan mengeksport
+**Rancangan Pengajaran Tahunan (RPT)** dan **Rancangan Pengajaran Harian (RPH)** bagi:
 
-> Status: **Fasa 1 — Persediaan projek.** Log masuk, pembayaran dan penjanaan RPT belum tersedia.
+- **Kelas Perdana Sekolah Kebangsaan — Tahun 1**
+- **Program Pendidikan Khas Integrasi (PPKI) di SK**
 
-Seni bina penuh: [docs/ARKITEKTUR.md](docs/ARKITEKTUR.md)
+Semua kandungan kurikulum rasmi berasal daripada dokumen KPM/BPK yang telah disahkan oleh manusia.
 
-## Keperluan
+> Status: **Fasa 1 — Seni bina & persediaan projek.** Log masuk, pembayaran dan penjanaan dokumen belum tersedia.
 
-- Node.js versi 22 atau lebih baharu (`node --version`)
-- Git
+## Dokumentasi
 
-Tiada pakej npm perlu dipasang untuk Fasa 1.
+| Dokumen | Kandungan |
+|---|---|
+| [docs/ARKITEKTUR.md](docs/ARKITEKTUR.md) | Seni bina, struktur folder, keselamatan, aliran pembayaran |
+| [docs/PANGKALAN-DATA.md](docs/PANGKALAN-DATA.md) | Rajah hubungan pangkalan data & matriks akses |
+| [docs/PELAN-PEMBANGUNAN.md](docs/PELAN-PEMBANGUNAN.md) | Pelan 10 fasa |
+| [docs/AKAUN-DAN-KONFIGURASI.md](docs/AKAUN-DAN-KONFIGURASI.md) | Akaun & tetapan yang perlu disediakan pemilik |
 
-## Cara menjalankan di komputer anda
+## Tiada langkah build
 
-1. Buka terminal dalam folder projek.
-2. (Pilihan) Salin `.env.example` kepada `.env` dan isi `SUPABASE_URL` serta `SUPABASE_ANON_KEY`.
-   Jika dibiarkan kosong, laman tetap berjalan dengan banner "Mod pembangunan".
-3. Jalankan:
-   ```
-   npm run dev
-   ```
-4. Buka pelayar ke **http://127.0.0.1:8888**
+Folder `public/` ialah laman web lengkap. Untuk deployment, folder ini dizip dan dimuat naik
+secara manual ke Netlify (panduan penuh dalam Fasa 10).
 
-## Menjalankan ujian
+## Untuk pembangun: menjalankan setempat
+
+Keperluan: Node.js 22 atau lebih baharu.
 
 ```
-npm test
+npm run dev     # buka http://127.0.0.1:8888
+npm test        # jalankan semua ujian
 ```
-
-Semua ujian mesti lulus (✔) sebelum meneruskan ke fasa seterusnya.
 
 ## Peraturan keselamatan penting
 
-- **JANGAN** letak kunci `service_role` / `sb_secret_` atau rahsia BCL dalam fail projek, `.env` frontend, atau Netlify.
-  Skrip build akan **menolak** kunci tersebut dan menghentikan deployment.
-- Fail `.env` tidak akan di-commit ke Git.
-- Rahsia pelayan disimpan dengan `npm run supabase -- secrets set NAMA=nilai` (Fasa 4).
+- `public/js/config.js` hanya boleh mengandungi **URL projek** dan **kunci publishable/anon** Supabase.
+  Kunci `service_role` / `sb_secret_` akan ditolak oleh aplikasi dan menyebabkan ujian gagal.
+- Rahsia (kunci API BCL, Google Client Secret, SMTP) dimasukkan terus ke papan pemuka Supabase — **bukan** dalam kod atau chat.

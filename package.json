@@ -1,15 +1,14 @@
 {
-  "name": "rpt-generator-2027",
+  "name": "rpt-rph-generator-2027",
   "version": "0.1.0",
   "private": true,
-  "description": "RPT Generator 2027 — penjana Rancangan Pengajaran Tahunan untuk Tahun 1 SK dan PPKI.",
+  "description": "RPT & RPH Generator 2027 — penjana Rancangan Pengajaran Tahunan dan Harian untuk Kelas Perdana Tahun 1 SK dan PPKI.",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "build": "node scripts/check-secrets.mjs && node scripts/build-config.mjs",
-    "dev": "node scripts/build-config.mjs && node scripts/dev-server.mjs",
+    "dev": "node scripts/dev-server.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
     "test": "node --test \"tests/**/*.test.mjs\"",
     "supabase": "npx -y supabase@3.7.0"

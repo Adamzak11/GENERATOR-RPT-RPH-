@@ -9,11 +9,10 @@ supabase/functions/.env
 *.pem
 *.key
 
-# Fail dijana semasa build (mengandungi URL/kunci awam projek)
-public/js/config.js
 
 # Netlify / editor / OS
 .netlify/
+dist/
 .DS_Store
 Thumbs.db
 .vscode/
