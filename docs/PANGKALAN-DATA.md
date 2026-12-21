@@ -1,7 +1,8 @@
 # Reka Bentuk Pangkalan Data — RPT & RPH Generator 2027
 
-Status: **Reka bentuk (Fasa 1).** Migrasi SQL sebenar akan ditulis dan diuji dalam Fasa 2.
-Reka bentuk ini mungkin diperhalusi dalam Fasa 2. Setiap perubahan akan direkodkan di sini.
+Status: **Dilaksanakan (Fasa 2).** Migrasi SQL ada dalam [`supabase/migrations/`](../supabase/migrations/), telah diuji
+secara setempat (`npm test`) dan dipasang pada projek Supabase `rpt-rph-generator-2027`.
+Penghalusan berbanding reka bentuk asal disenaraikan dalam bahagian **"Penghalusan Fasa 2"** di hujung dokumen ini.
 
 ## Cara membaca rajah
 
@@ -456,7 +457,7 @@ erDiagram
 | `profiles` | Baca sendiri; ubah `full_name` sahaja | ✖ | Baca semua | Ubah `pro_expires_at` |
 | `schools` | Baca yang disahkan; cadang baharu | Baca yang disahkan | Urus | — |
 | `school_members` | Baca/mohon keahlian sendiri | ✖ | Urus | — |
-| `teacher_classes` | Penuh (sendiri) | ✖ | Baca | — |
+| `teacher_classes` | Penuh (sendiri) | ✖ | ✖ (privasi guru) | — |
 | `subscription_plans` | Baca pelan aktif | Baca | Urus | — |
 | `payments` | Baca sendiri | ✖ | Baca; semakan manual | Cipta/kemas kini |
 | `subscriptions` | Baca sendiri | ✖ | Baca; beri PRO manual (diaudit) | Cipta |
@@ -473,3 +474,48 @@ erDiagram
 **Storage:** baldi `curriculum-sources` adalah **peribadi**. Hanya `curriculum_admin` dan `super_admin` boleh muat naik dan membaca fail. Eksport PDF, Word dan Excel dijana dalam pelayar guru, jadi tiada fail dokumen guru disimpan di pelayan.
 
 **Ujian akses (Fasa 2 dan 10):** ujian automatik akan mencipta dua akaun guru (A dan B) serta satu admin. Ujian ini mengesahkan bahawa guru B **tidak boleh** membaca, mengubah atau memadam dokumen guru A, dan guru tidak boleh mengubah `pro_expires_at` sendiri. Ujian juga akan gagal jika ada jadual tanpa RLS.
+
+---
+
+## Penghalusan Fasa 2
+
+Perubahan berikut dibuat semasa migrasi sebenar ditulis dan diuji:
+
+1. **`curriculum_documents` tiada `pathway_id`/`subject_id`.** Satu dokumen boleh merangkumi beberapa subjek
+   atau tahun. Pautan dibuat dari arah sebaliknya: `subjects.governing_document_id`,
+   `curriculum_pathways.source_document_id` dan `curriculum_units.document_id`.
+2. **Lajur baharu:**
+   - `profiles.is_suspended`: akaun yang digantung boleh membaca tetapi tidak boleh menulis.
+   - `rph_documents.adaptations`: ruang adaptasi untuk templat PPKI.
+   - `rpt_weekly_plans.week_label`: nama cuti/peperiksaan/acara bagi minggu itu.
+   - `snapshot_type` dan `snapshot_page_ref` dalam `rpt_week_items` dan `rph_curriculum_links`.
+3. **Fungsi pangkalan data (RPC) yang boleh dipanggil oleh aplikasi:**
+
+| Fungsi | Siapa | Kegunaan |
+|---|---|---|
+| `my_subscription()` | Guru | Status pelan, tarikh tamat, kuota yang tinggal |
+| `subject_generation_ready(subjek)` | Guru | Adakah subjek sedia untuk penjanaan rasmi |
+| `generate_rpt(...)` | Guru | Jana RPT daripada kurikulum diterbitkan + kalendar |
+| `generate_rph(...)` | Guru | Jana RPH daripada satu minggu RPT |
+| `duplicate_rpt(...)`, `duplicate_rph(...)` | Guru | Salin dokumen (dikira dalam kuota) |
+| `admin_dashboard_stats()` | Semua admin | Angka ringkasan |
+| `admin_list_teachers(...)` | Semua admin | Senarai guru (tanpa kandungan dokumen) |
+| `admin_grant_pro(...)` | `super_admin` | Beri PRO manual (sebab wajib, diaudit) |
+| `admin_set_suspended(...)` | `super_admin`, `support` | Gantung / aktifkan akaun |
+| `admin_resolve_payment(...)` | `super_admin` | Lulus/tolak bayaran yang perlu disemak |
+| `admin_set_role(...)` | `super_admin` | Tukar peranan admin |
+| `process_verified_payment(...)` | **Pelayan sahaja** (`service_role`) | Aktifkan/lanjutkan PRO selepas BCL disahkan |
+
+4. **Amaran Supabase "SECURITY DEFINER function executable"** untuk 8 fungsi di atas adalah **disengajakan**.
+   Setiap fungsi admin memanggil `private.require_admin(...)` dahulu, dan perkara ini diuji dalam
+   `supabase/tests/05-admin.test.sql` (guru biasa ditolak). `my_subscription` hanya memulangkan data
+   pengguna itu sendiri. `subject_generation_ready` hanya memulangkan ya/tidak.
+5. **Super admin pertama** dicipta secara automatik apabila e-mel dalam tetapan `bootstrap_admin_email`
+   log masuk buat kali pertama. Ini hanya berlaku jika belum ada `super_admin`.
+
+### Cara ujian pangkalan data dijalankan
+
+`npm test` memulakan PostgreSQL setempat, memasang `supabase/tests/supabase-stub.sql` (tiruan minimum
+skema `auth` dan `storage` Supabase), menjalankan semua migrasi, kemudian menjalankan setiap fail
+`supabase/tests/*.test.sql`. Ujian log masuk sebagai guru A, guru B, admin, `anon` dan `service_role`,
+dan menyemak sempadan akses sebenar.
