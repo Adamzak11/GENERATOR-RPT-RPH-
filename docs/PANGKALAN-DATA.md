@@ -526,6 +526,16 @@ dan menyemak sempadan akses sebenar.
 |---|---|
 | `20261221000006_bcl.sql` | `apply_bcl_payment` (pengesahan BCL, idempotensi melalui nombor pesanan / ID transaksi unik), `admin_resolve_payment`, dan token webhook rawak dalam `system_settings` |
 | `20261221000007_pembetulan_storage_path.sql` | Membetulkan kekangan `curriculum_documents.storage_path`. Regex lama `{3,300}` melebihi had ulangan PostgreSQL (255) dan menyebabkan semua muat naik DK gagal. Pepijat ini ditemui oleh ujian E2E. |
+| `20261221000008_agihan_minggu.sql` | `generate_rpt`: jika standard kurang daripada minggu mengajar, standard bersambung ke minggu berikutnya supaya tiada minggu mengajar tanpa kandungan |
+
+### Data rasmi (`supabase/data/`)
+
+Kedua-dua fail memasukkan data sebagai **draf** dan selamat dijalankan semula. Guru hanya nampak data selepas admin menyemak dan menerbitkannya.
+
+| Fail | Kandungan | Ujian |
+|---|---|---|
+| `takwim-2027.sql` | Kalendar Akademik 2027 Kumpulan A dan B | `08-takwim-2027.test.sql` |
+| `dk-matematik-tahun-1.sql` | DK Matematik Tahun 1 (ISBN 978-967-420-801-1): 7 Tajuk, 12 Subtajuk, 30 Standard Pembelajaran | `09-dk-matematik.test.sql` |
 
 ### Pengesahan pada projek sebenar (25 Dis 2026)
 - Cap jari skema jauh sama dengan setempat (polisi, lajur, trigger, grant).
