@@ -3,7 +3,7 @@ import { h, clear, uuidParam, param, append } from '../core/dom.js';
 import { mountPage } from '../core/layout.js';
 import { field, toast, toastError, confirmDialog, formDialog, busy, badge, emptyState, loading } from '../core/ui.js';
 import { fmtDate, fmtDateShort, KATEGORI, JENIS_MINGGU } from '../core/format.js';
-import { loadRpt, sourceNote } from '../core/data.js';
+import { loadRpt, sourceNote, weekUnits } from '../core/data.js';
 import { downloadRptDocx, downloadRptXlsx } from '../export/rpt-export.js';
 import { officialItem } from '../core/widgets.js';
 
@@ -87,7 +87,7 @@ import { officialItem } from '../core/widgets.js';
       h('td', {}, h('strong', {}, `M${w.week_no}`), h('div', { class: 'small' }, `${fmtDateShort(w.start_date)} – ${fmtDateShort(w.end_date)}`)),
       h('td', {},
         !isSchool ? h('div', {}, badge(JENIS_MINGGU[w.week_type], w.week_type === 'cuti' ? 'warn' : 'info'), w.week_label ? ` ${w.week_label}` : '') : null,
-        w.curriculum_units ? h('div', {}, h('strong', {}, [w.curriculum_units.official_code, w.curriculum_units.title].filter(Boolean).join(' '))) : null,
+        weekUnits(w).map((u) => h('div', {}, h('strong', {}, u))),
         w.rpt_week_items.map(officialItem),
         isSchool && !w.rpt_week_items.length ? h('span', { class: 'muted small' }, 'Tiada kandungan baharu (pengukuhan / ulang kaji).') : null),
       h('td', {}, notes),

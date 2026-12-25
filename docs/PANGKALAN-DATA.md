@@ -527,15 +527,21 @@ dan menyemak sempadan akses sebenar.
 | `20261221000006_bcl.sql` | `apply_bcl_payment` (pengesahan BCL, idempotensi melalui nombor pesanan / ID transaksi unik), `admin_resolve_payment`, dan token webhook rawak dalam `system_settings` |
 | `20261221000007_pembetulan_storage_path.sql` | Membetulkan kekangan `curriculum_documents.storage_path`. Regex lama `{3,300}` melebihi had ulangan PostgreSQL (255) dan menyebabkan semua muat naik DK gagal. Pepijat ini ditemui oleh ujian E2E. |
 | `20261221000008_agihan_minggu.sql` | `generate_rpt`: jika standard kurang daripada minggu mengajar, standard bersambung ke minggu berikutnya supaya tiada minggu mengajar tanpa kandungan |
+| `20261221000009_agihan_selari.sql` | Lajur `subjects.agihan`: `berturutan` (lalai) atau `selari`. Bagi `selari` (subjek bahasa), setiap kemahiran diagihkan ke semua minggu serentak supaya setiap minggu meliputi mendengar, bertutur, membaca dan menulis |
 
 ### Data rasmi (`supabase/data/`)
 
-Kedua-dua fail memasukkan data sebagai **draf** dan selamat dijalankan semula. Guru hanya nampak data selepas admin menyemak dan menerbitkannya.
+Semua fail memasukkan data sebagai **draf** dan selamat dijalankan semula. Guru hanya nampak data selepas admin menyemak dan menerbitkannya.
 
 | Fail | Kandungan | Ujian |
 |---|---|---|
 | `takwim-2027.sql` | Kalendar Akademik 2027 Kumpulan A dan B | `08-takwim-2027.test.sql` |
 | `dk-matematik-tahun-1.sql` | DK Matematik Tahun 1 (ISBN 978-967-420-801-1): 7 Tajuk, 12 Subtajuk, 30 Standard Pembelajaran | `09-dk-matematik.test.sql` |
+| `dk-bahasa-melayu-sk-tahun-1.sql` | DK Bahasa Melayu SK Tahun 1 (ISBN 978-967-420-797-7): 4 Kemahiran, 9 Subkemahiran, 26 standard; agihan selari | `10-dk-tahun-1.test.sql` |
+| `dk-bahasa-inggeris-sk-tahun-1.sql` | DK Bahasa Inggeris SK Tahun 1 (ISBN 978-967-420-799-1): 4 Skill, 13 Subskill, 24 standard; agihan selari. 2.3.1, 4.3.1 dan 4.3.2 tiada standard Tahun 1 dalam DK | `10-dk-tahun-1.test.sql` |
+| `dk-alam-dan-manusia-tahun-1.sql` | DK Alam dan Manusia: Pembelajaran Bersepadu Tahun 1 (ISBN 978-967-420-806-6): 6 Tema, 8 Tajuk, 83 standard | `10-dk-tahun-1.test.sql` |
+| `dk-pendidikan-jasmani-tahun-1.sql` | DK Pendidikan Jasmani Tahun 1 (ISBN 978-967-420-807-3): 4 Bidang, 7 Subbidang, 167 standard (P49, K61, A57) disusun berselang-seli; Pendidikan Luar dan Akuatik Asas ditanda "pilihan sekolah" | `10-dk-tahun-1.test.sql` |
+| `dk-bahasa-inggeris-pendidikan-khas-tahun-1.sql` | DK Bahasa Inggeris (Pendidikan Khas) Tahun 1 (ISBN 978-967-420-816-5): 4 Skill, 9 Subskill, 21 standard; kategori PPKI tanpa laluan khusus; agihan selari | `10-dk-tahun-1.test.sql` |
 
 ### Pengesahan pada projek sebenar (25 Dis 2026)
 - Cap jari skema jauh sama dengan setempat (polisi, lajur, trigger, grant).

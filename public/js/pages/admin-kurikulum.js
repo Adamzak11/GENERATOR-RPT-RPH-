@@ -214,7 +214,7 @@ const BUCKET = 'curriculum-sources';
   // ======================= SUBJEK =======================
   async function showSubjects() {
     const [rows0, docs, pathways] = await Promise.all([
-      client.from('subjects').select('id, education_category, pathway_id, year_level, name, official_code, governing_document_id, status, sort_order, curriculum_documents(title, status), curriculum_pathways(name)')
+      client.from('subjects').select('id, education_category, pathway_id, year_level, name, official_code, governing_document_id, status, sort_order, agihan, curriculum_documents(title, status), curriculum_pathways(name)')
         .order('education_category').order('year_level').order('sort_order').then(ok),
       verifiedDocs(),
       client.from('curriculum_pathways').select('id, name, education_category, status').eq('status', 'disahkan').then(ok)]);
@@ -244,10 +244,13 @@ const BUCKET = 'curriculum-sources';
       { name: 'name', label: 'Nama subjek (seperti dalam dokumen rasmi)', required: true, maxlength: 150, value: s?.name ?? '' },
       { name: 'official_code', label: 'Kod rasmi (jika ada dalam dokumen)', maxlength: 40, value: s?.official_code ?? '' },
       { name: 'governing_document_id', label: 'Dokumen Kurikulum (disahkan)', value: s?.governing_document_id ?? '', options: [{ value: '', label: '— Belum ada —' }, ...docs.map((d) => ({ value: d.id, label: d.title }))] },
+      { name: 'agihan', label: 'Agihan minggu dalam RPT', value: s?.agihan ?? 'berturutan', options: [
+        { value: 'berturutan', label: 'Berturutan (mengikut susunan DK)' },
+        { value: 'selari', label: 'Selari (semua kemahiran setiap minggu, cth. subjek bahasa)' }] },
       { name: 'sort_order', label: 'Susunan', type: 'number', value: s?.sort_order ?? 0 });
     const v = await formDialog({ title: s ? `Edit subjek — ${s.name}` : 'Tambah subjek', fields });
     if (!v) return;
-    const row = { name: v.name, official_code: v.official_code || null, governing_document_id: v.governing_document_id || null, sort_order: Number(v.sort_order) || 0 };
+    const row = { name: v.name, official_code: v.official_code || null, governing_document_id: v.governing_document_id || null, agihan: v.agihan, sort_order: Number(v.sort_order) || 0 };
     if (!s) {
       Object.assign(row, { education_category: v.education_category, year_level: Number(v.year_level), pathway_id: v.pathway_id || null });
       if (row.education_category === 'perdana' && row.year_level !== 1) return toast('Kelas Perdana: Tahun 1 sahaja.', 'error');

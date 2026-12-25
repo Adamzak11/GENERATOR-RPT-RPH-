@@ -67,7 +67,7 @@ import { officialItem } from '../core/widgets.js';
     fill(weekBox, h('p', { class: 'loading' }, 'Memuatkan minggu…'));
     const rpt = rpts.find((r) => r.id === rptId);
     const { data: weeks, error: err } = await client.from('rpt_weekly_plans')
-      .select('id, week_no, start_date, end_date, week_type, week_label, rpt_week_items(id, snapshot_code, snapshot_text, snapshot_page_ref, sort_order)')
+      .select('id, week_no, start_date, end_date, week_type, week_label, rpt_week_items(id, snapshot_code, snapshot_text, snapshot_type, snapshot_page_ref, sort_order)')
       .eq('rpt_id', rptId).order('week_no');
     if (err) return toastError(err);
     const today = toDateOnly(new Date());

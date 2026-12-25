@@ -9,7 +9,8 @@ export async function loadRpt(client, id) {
       curriculum_documents(title, version_label, issued_date, official_url), curriculum_pathways(name)`).eq('id', id).maybeSingle(),
     client.from('rpt_weekly_plans').select(`id, week_no, start_date, end_date, week_type, week_label, teacher_notes, curriculum_unit_id,
       curriculum_units(title, official_code, unit_type, page_ref),
-      rpt_week_items(id, curriculum_item_id, snapshot_code, snapshot_text, snapshot_type, snapshot_page_ref, snapshot_version, sort_order)`)
+      rpt_week_items(id, curriculum_item_id, snapshot_code, snapshot_text, snapshot_type, snapshot_page_ref, snapshot_version, sort_order,
+        curriculum_items(curriculum_units(id, title, official_code)))`)
       .eq('rpt_id', id).order('week_no'),
     client.from('teacher_calendar_events').select('id, name, start_date, end_date, affects_teaching').eq('rpt_id', id).order('start_date'),
   ]);
@@ -35,6 +36,20 @@ export async function loadRph(client, id) {
   if (!docRes.data) return null;
   return { doc: docRes.data, links: linksRes.data, activities: actRes.data, materials: matRes.data, reflection: refRes.data };
 }
+
+/** Tajuk unit bagi satu minggu: semua unit yang dimiliki item minggu itu (subjek bahasa: beberapa kemahiran seminggu). */
+export function weekUnits(w) {
+  const units = new Map();
+  for (const it of w.rpt_week_items) {
+    const u = it.curriculum_items?.curriculum_units;
+    if (u) units.set(u.id, u);
+  }
+  const list = units.size ? [...units.values()] : w.curriculum_units ? [w.curriculum_units] : [];
+  return list.map((u) => [u.official_code, u.title].filter(Boolean).join(' '));
+}
+
+/** Tanda "pilihan sekolah" jika jenis rasmi item menyatakannya (cth. Akuatik Asas), selain itu kosong. */
+export const optionalTag = (it) => (/pilihan sekolah/i.test(it.snapshot_type ?? '') ? it.snapshot_type.replace(/^[^:]*:\s*/, '') : '');
 
 /** Nota sumber untuk dokumen yang dieksport. */
 export function sourceNote(cd) {

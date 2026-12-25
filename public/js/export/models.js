@@ -1,12 +1,13 @@
 // Bina model dokumen RPT/RPH (sama untuk Word, cetak/PDF dan Excel).
 // Teks rasmi diambil daripada salinan (snapshot) yang disimpan pelayan — tidak diubah.
 import { fmtDate, fmtDateShort, fmtDay, fmtTime, KATEGORI, JENIS_MINGGU, TAHAP_AKTIVITI } from '../core/format.js';
-import { sourceNote } from '../core/data.js';
+import { sourceNote, weekUnits, optionalTag } from '../core/data.js';
 
 const itemPara = (it) => ({
   runs: [
     ...(it.snapshot_code ? [{ text: `${it.snapshot_code} `, bold: true }] : []),
     { text: it.snapshot_text },
+    ...(optionalTag(it) ? [{ text: ` [${optionalTag(it)}]`, italic: true }] : []),
     ...(it.snapshot_page_ref ? [{ text: ` (ms. ${it.snapshot_page_ref})`, italic: true }] : []),
   ],
 });
@@ -32,11 +33,10 @@ export function rptModel({ doc, weeks, events }, profile) {
     widths: [8, 14, 22, 36, 20],
     rows: weeks.map((w) => {
       const school = w.week_type === 'persekolahan';
-      const unit = w.curriculum_units ? [w.curriculum_units.official_code, w.curriculum_units.title].filter(Boolean).join(' ') : '';
       return [
         [{ runs: [{ text: `M${w.week_no}`, bold: true }] }],
         [`${fmtDateShort(w.start_date)} –\n${fmtDateShort(w.end_date)}`],
-        school ? [unit] : [{ runs: [{ text: JENIS_MINGGU[w.week_type].toUpperCase(), bold: true }, { text: w.week_label ? `\n${w.week_label}` : '' }] }],
+        school ? [weekUnits(w).join('\n')] : [{ runs: [{ text: JENIS_MINGGU[w.week_type].toUpperCase(), bold: true }, { text: w.week_label ? `\n${w.week_label}` : '' }] }],
         w.rpt_week_items.length ? w.rpt_week_items.map(itemPara) : [school ? 'Pengukuhan / ulang kaji' : ''],
         [w.teacher_notes || ''],
       ];
@@ -49,10 +49,9 @@ export function rptModel({ doc, weeks, events }, profile) {
 export function rptSheet({ doc, weeks }, profile) {
   const rows = [];
   for (const w of weeks) {
-    const unit = w.curriculum_units ? [w.curriculum_units.official_code, w.curriculum_units.title].filter(Boolean).join(' ') : '';
-    const base = [w.week_no, w.start_date, w.end_date, JENIS_MINGGU[w.week_type] + (w.week_label ? ` (${w.week_label})` : ''), unit];
+    const base = [w.week_no, w.start_date, w.end_date, JENIS_MINGGU[w.week_type] + (w.week_label ? ` (${w.week_label})` : ''), weekUnits(w).join('; ')];
     if (!w.rpt_week_items.length) rows.push([...base, '', '', '', w.teacher_notes || '']);
-    w.rpt_week_items.forEach((it, i) => rows.push([...base, it.snapshot_code ?? '', it.snapshot_text, it.snapshot_page_ref ?? '',
+    w.rpt_week_items.forEach((it, i) => rows.push([...base, it.snapshot_code ?? '', it.snapshot_text + (optionalTag(it) ? ` [${optionalTag(it)}]` : ''), it.snapshot_page_ref ?? '',
       i === 0 ? (w.teacher_notes || '') : '']));
   }
   return {

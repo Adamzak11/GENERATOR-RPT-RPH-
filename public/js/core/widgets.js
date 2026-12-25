@@ -1,5 +1,6 @@
 // Komponen paparan yang dikongsi antara halaman.
 import { h } from './dom.js';
+import { optionalTag } from './data.js';
 
 export function quotaBlock(sub) {
   const line = (label, used, quota) => h('div', { class: 'stack' },
@@ -17,5 +18,6 @@ export function officialItem(it) {
   return h('div', { class: 'official' },
     it.snapshot_code ? h('span', { class: 'official-code' }, it.snapshot_code) : null,
     h('span', {}, it.snapshot_text),
+    optionalTag(it) ? h('span', { class: 'official-ref' }, ` [${optionalTag(it)}]`) : null,
     it.snapshot_page_ref ? h('span', { class: 'official-ref' }, ` (ms. ${it.snapshot_page_ref})`) : null);
 }
