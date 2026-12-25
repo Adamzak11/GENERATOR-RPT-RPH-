@@ -1,6 +1,6 @@
 // Ujian unit logik BCL. Jalankan: npm run test:functions
 import { assertEquals, assert } from './assert.ts';
-import { amountToSen, parseBclDate, normalizeTransaction, unpaidReasons, fetchTransaction } from '../_shared/bcl.ts';
+import { amountToSen, netAmountSen, parseBclDate, normalizeTransaction, unpaidReasons, fetchTransaction } from '../_shared/bcl.ts';
 import { safeEqual, corsHeaders } from '../_shared/http.ts';
 
 Deno.test('amountToSen menukar jumlah BCL kepada sen', () => {
@@ -86,4 +86,20 @@ Deno.test('safeEqual & CORS', () => {
   assert(!safeEqual('abc', 'abcd'));
   assertEquals(corsHeaders('https://jahat.test', ['https://baik.test'])['Access-Control-Allow-Origin'], undefined);
   assertEquals(corsHeaders('https://baik.test', ['https://baik.test'])['Access-Control-Allow-Origin'], 'https://baik.test');
+});
+
+Deno.test('netAmountSen menolak caj pemprosesan tetapi bukan diskaun', () => {
+  // Bentuk sebenar respons BCL (borang dengan enable_fee): 15.00 + caj 0.36 = 15.36
+  assertEquals(netAmountSen({ subtotal_amount: 15, discount_amount: 0, fee_amount: 0.36, additional_fee_amount: 0, amount: 15.36 }), 1500);
+  assertEquals(netAmountSen({ amount: '15.00' }), 1500);
+  assertEquals(netAmountSen({ amount: 15.5, fee_amount: 0.5, additional_fee_amount: null }), 1500);
+  // Kupon: 15.00 - 3.00 + 0.36 = 12.36 → bersih 12.00 (≠ 1500, maka ke semakan admin)
+  assertEquals(netAmountSen({ subtotal_amount: 15, discount_amount: 3, fee_amount: 0.36, amount: 12.36 }), 1200);
+  // Medan caj rosak → null (tidak diteka)
+  assertEquals(netAmountSen({ amount: 15.36, fee_amount: 'abc' }), null);
+  assertEquals(netAmountSen({ amount: 0.2, fee_amount: 0.36 }), null);
+  const t = normalizeTransaction({ data: { formable_id: 26005, main_data: {
+    id: 'x', order_number: 'LINK-1', payer_email: 'A@B.my', amount: 15.36, fee_amount: 0.36, additional_fee_amount: 0,
+    currency: 'MYR', status: 3, is_paid: true, transaction_type: 'live', created_at: '2026-12-25 08:03:01' } } }, 'LINK-1');
+  assertEquals(t.amountSen, 1500);
 });

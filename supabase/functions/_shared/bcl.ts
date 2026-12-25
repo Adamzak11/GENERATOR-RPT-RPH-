@@ -51,6 +51,26 @@ function obj(v: unknown): Record<string, unknown> {
   return v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {};
 }
 
+/**
+ * Harga yang dibayar TANPA caj pemprosesan (sen).
+ * BCL: amount = subtotal - diskaun + fee_amount + additional_fee_amount.
+ * Caj pemprosesan ditanggung pembayar dan bukan sebahagian harga pelan, jadi ia ditolak.
+ * Diskaun/kupon TIDAK ditambah semula: harga bersih yang lebih rendah akan dihantar ke semakan admin.
+ */
+export function netAmountSen(main: Record<string, unknown>): number | null {
+  const gross = amountToSen(main.amount);
+  if (gross === null) return null;
+  let fees = 0;
+  for (const k of ['fee_amount', 'additional_fee_amount']) {
+    const v = main[k];
+    if (v === undefined || v === null || v === '' || v === 0 || v === '0') continue;
+    const sen = amountToSen(v);
+    if (sen === null) return null; // medan caj tidak sah → jangan teka
+    fees += sen;
+  }
+  return gross - fees >= 0 ? gross - fees : null;
+}
+
 /** Tukar respons API BCL kepada bentuk yang ketat. */
 export function normalizeTransaction(apiBody: unknown, requestedOrder: string): BclTxn {
   const data = obj(obj(apiBody).data);
@@ -64,7 +84,7 @@ export function normalizeTransaction(apiBody: unknown, requestedOrder: string): 
     txnId: txnId === undefined || txnId === null ? null : String(txnId).slice(0, 100),
     formId: Number.isInteger(formId) ? formId : null,
     email: String(main.payer_email ?? '').trim().toLowerCase(),
-    amountSen: amountToSen(main.amount),
+    amountSen: netAmountSen(main),
     currency: String(main.currency ?? '').toUpperCase(),
     statusCode: Number.isInteger(statusCode) ? statusCode : null,
     isPaid: main.is_paid === true || main.is_paid === 1 || main.is_paid === '1' || main.is_paid === 'true',
