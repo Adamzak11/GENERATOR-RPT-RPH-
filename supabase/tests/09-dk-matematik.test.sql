@@ -46,3 +46,15 @@ select id as wk1 from public.rpt_weekly_plans where rpt_id = :'rpt' and week_no 
 select public.generate_rph(:'wk1', '2027-01-05', 'RPH Matematik') as rph \gset
 select tests.eq((select count(*)::int from public.rph_curriculum_links where rph_id = :'rph'), 1, 'RPH minggu 1 dipautkan kepada 1.1.1');
 select tests.logout();
+
+-- Kumpulan A (Kedah, Kelantan, Terengganu)
+select id as cala from public.academic_calendars where academic_year = 2027 and state_group like 'Kumpulan A%' \gset
+select tests.login(:'uadm');
+insert into public.curriculum_reviews (target_type, target_id, decision) values ('calendar', :'cala', 'lulus');
+update public.academic_calendars set status = 'diterbitkan' where id = :'cala';
+select tests.login(:'ua');
+select public.generate_rpt('RPT Matematik Kumpulan A', :'subj', :'cala') as rpta \gset
+select tests.eq((select string_agg(week_no::text, ',' order by week_no) from public.rpt_weekly_plans where rpt_id = :'rpta' and week_type = 'cuti'), '6,19', 'Kumpulan A: minggu cuti penuh 6 dan 19');
+select tests.eq((select count(distinct i.weekly_plan_id)::int from public.rpt_week_items i join public.rpt_weekly_plans w on w.id = i.weekly_plan_id where w.rpt_id = :'rpta'), 42, 'Kumpulan A: 42 minggu mengajar semuanya berisi');
+select tests.eq((select count(distinct i.snapshot_code)::int from public.rpt_week_items i join public.rpt_weekly_plans w on w.id = i.weekly_plan_id where w.rpt_id = :'rpta'), 30, 'Kumpulan A: semua 30 standard diliputi');
+select tests.logout();
