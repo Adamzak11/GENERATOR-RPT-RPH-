@@ -10,16 +10,16 @@ Setiap fasa berakhir dengan langkah yang sama:
 
 | # | Fasa | Status |
 |---|---|---|
-| 1 | Seni bina & persediaan projek | ✅ Siap — menunggu kelulusan |
-| 2 | Pangkalan data Supabase & migrasi | ⏳ |
-| 3 | Log masuk & profil guru | ⏳ |
-| 4 | Langganan & pembayaran BCL | ⏳ |
-| 5 | Import & pengesahan kurikulum rasmi | ⏳ |
-| 6 | Penjana RPT | ⏳ |
-| 7 | Penjana RPH | ⏳ |
-| 8 | Eksport PDF, Word & Excel | ⏳ |
-| 9 | Papan pemuka admin | ⏳ |
-| 10 | Ujian keselamatan, hujung-ke-hujung & deployment | ⏳ |
+| 1 | Seni bina & persediaan projek | ✅ Siap & diuji |
+| 2 | Pangkalan data Supabase & migrasi | ✅ Siap & diuji |
+| 3 | Log masuk & profil guru | ✅ Siap & diuji |
+| 4 | Langganan & pembayaran BCL | ✅ Siap & diuji |
+| 5 | Import & pengesahan kurikulum rasmi | ✅ Siap & diuji |
+| 6 | Penjana RPT | ✅ Siap & diuji |
+| 7 | Penjana RPH | ✅ Siap & diuji |
+| 8 | Eksport PDF, Word & Excel | ✅ Siap & diuji |
+| 9 | Papan pemuka admin | ✅ Siap & diuji |
+| 10 | Ujian keselamatan, hujung-ke-hujung & deployment | ✅ Siap & diuji |
 
 ---
 

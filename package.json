@@ -11,6 +11,8 @@
     "dev": "node scripts/dev-server.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.mjs\"",
-    "supabase": "npx -y supabase@3.7.0"
+    "supabase": "npx -y supabase@3.7.0",
+    "zip": "node scripts/make-zip.mjs",
+    "test:functions": "DENO_DIR=.tools/deno-cache .tools/deno test --allow-env --allow-net supabase/functions/tests"
   }
 }

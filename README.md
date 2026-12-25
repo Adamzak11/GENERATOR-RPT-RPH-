@@ -8,7 +8,8 @@ Aplikasi web untuk guru menjana, mengedit, menyimpan dan mengeksport
 
 Semua kandungan kurikulum rasmi berasal daripada dokumen KPM/BPK yang telah disahkan oleh manusia.
 
-> Status: **Fasa 1 — Seni bina & persediaan projek.** Log masuk, pembayaran dan penjanaan dokumen belum tersedia.
+> Status: **Semua 10 fasa dibina dan diuji.** Laman: https://rpt-rph-generator-2027.netlify.app
+> Beberapa tetapan manual pemilik masih diperlukan. Lihat [docs/AKAUN-DAN-KONFIGURASI.md](docs/AKAUN-DAN-KONFIGURASI.md).
 
 ## Dokumentasi
 
@@ -21,16 +22,19 @@ Semua kandungan kurikulum rasmi berasal daripada dokumen KPM/BPK yang telah disa
 
 ## Tiada langkah build
 
-Folder `public/` ialah laman web lengkap. Untuk deployment, folder ini dizip dan dimuat naik
-secara manual ke Netlify (panduan penuh dalam Fasa 10).
+Folder `public/` ialah laman web lengkap. Untuk deployment manual:
+1. `npm run zip` (atau zip kandungan folder `public/`, bukan folder itu sendiri).
+2. Netlify → laman `rpt-rph-generator-2027` → **Deploys** → seret fail ZIP ke kotak "Drag and drop".
 
 ## Untuk pembangun: menjalankan setempat
 
 Keperluan: Node.js 22 atau lebih baharu.
 
 ```
-npm run dev     # buka http://127.0.0.1:8888
-npm test        # jalankan semua ujian
+npm run dev             # buka http://127.0.0.1:8888
+npm test                # semua ujian (SQL, RLS, pelayar E2E)
+npm run test:functions  # ujian Edge Functions (Deno)
+npm run zip             # hasilkan dist/rpt-rph-generator-2027.zip untuk Netlify
 ```
 
 ## Peraturan keselamatan penting

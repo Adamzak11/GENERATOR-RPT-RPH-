@@ -519,3 +519,16 @@ Perubahan berikut dibuat semasa migrasi sebenar ditulis dan diuji:
 skema `auth` dan `storage` Supabase), menjalankan semua migrasi, kemudian menjalankan setiap fail
 `supabase/tests/*.test.sql`. Ujian log masuk sebagai guru A, guru B, admin, `anon` dan `service_role`,
 dan menyemak sempadan akses sebenar.
+
+### Migrasi tambahan selepas Fasa 2
+
+| Fail | Tujuan |
+|---|---|
+| `20261221000006_bcl.sql` | `apply_bcl_payment` (pengesahan BCL, idempotensi melalui nombor pesanan / ID transaksi unik), `admin_resolve_payment`, dan token webhook rawak dalam `system_settings` |
+| `20261221000007_pembetulan_storage_path.sql` | Membetulkan kekangan `curriculum_documents.storage_path`. Regex lama `{3,300}` melebihi had ulangan PostgreSQL (255) dan menyebabkan semua muat naik DK gagal. Pepijat ini ditemui oleh ujian E2E. |
+
+### Pengesahan pada projek sebenar (25 Dis 2026)
+- Cap jari skema jauh sama dengan setempat (polisi, lajur, trigger, grant).
+- Sebagai pengguna palsu bukan admin: semua 6 fungsi admin **ditolak**, `UPDATE profiles.pro_expires_at` **ditolak**,
+  dan `system_settings` hanya memaparkan 1 tetapan awam. Rahsia, bayaran, webhook dan audit memulangkan 0 baris.
+- Supabase Security Advisor: tiada ERROR. Hanya 8 amaran yang disengajakan (lihat perkara 4 di atas).

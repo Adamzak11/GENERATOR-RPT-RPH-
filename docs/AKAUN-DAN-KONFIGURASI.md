@@ -12,17 +12,44 @@ Langkah terperinci (apa yang perlu diklik) akan diberikan pada fasa yang berkena
 
 ## Jadual ringkas
 
-| # | Akaun / perkhidmatan | Status semasa (disemak 21 Dis 2026) | Diperlukan pada |
-|---|---|---|---|
-| 1 | GitHub (repositori kod) | ✅ Repositori `GENERATOR-RPT-RPH-` wujud | Sekarang |
-| 2 | Supabase | ✅ Akaun bersambung. **Belum ada projek untuk sistem ini** (hanya `mamatkilat-kedai`) | Fasa 2 |
-| 3 | Google Cloud Console (Google OAuth) | ❌ Belum disemak | Fasa 3 |
-| 4 | Penghantar e-mel SMTP (untuk Magic Link) | ❌ Belum ada | Fasa 3 (disyorkan sebelum pelancaran) |
-| 5 | BCL | ✅ Akaun bersambung (pasukan MAMATKILAT). **Belum ada borang PRO** | Fasa 4 |
-| 6 | Netlify | ✅ Akaun bersambung. **Belum ada laman untuk sistem ini** | Fasa 10 |
-| 7 | Nama domain (pilihan) | Belum diputuskan | Fasa 10 |
+| # | Akaun / perkhidmatan | Status (disemak 25 Dis 2026) |
+|---|---|---|
+| 1 | GitHub | ✅ Kod dalam cawangan `claude/friendly-ride-zsemnx` |
+| 2 | Supabase | ✅ Projek **`rpt-rph-generator-2027`** (ref `ortggsepujembrxtxfxo`, Singapore). 7 migrasi digunakan. 3 Edge Functions dideploy. |
+| 3 | Google OAuth | ❌ **Pemilik perlu sediakan** (langkah A di bawah) |
+| 4 | SMTP untuk Magic Link | ❌ **Disyorkan sebelum pelancaran** (langkah C) |
+| 5 | BCL | ✅ Borang **#26005** `rpt-rph-generator-2027-pro` RM15, webhook + redirect ditetapkan. **Borang masih TIDAK AKTIF.** ❌ `BCL_API_TOKEN` belum dimasukkan (langkah D) |
+| 6 | Netlify | ✅ Laman **https://rpt-rph-generator-2027.netlify.app** sudah dideploy |
+| 7 | Domain sendiri | Belum diputuskan (pilihan) |
 
-"Bersambung" bermaksud alat pembangunan dalam sesi ini boleh membaca akaun tersebut. **Tiada perubahan dibuat** pada mana-mana akaun tanpa kelulusan pemilik.
+## Langkah manual pemilik (ikut urutan)
+
+**A. Log masuk Google**
+1. Buka Google Cloud Console → APIs & Services → OAuth consent screen. Isi nama aplikasi "RPT & RPH Generator 2027" dan e-mel sokongan.
+2. Credentials → Create Credentials → OAuth client ID → jenis **Web application**.
+3. Authorized redirect URIs: `https://ortggsepujembrxtxfxo.supabase.co/auth/v1/callback`.
+4. Salin Client ID dan Client Secret **terus** ke Supabase → Authentication → Sign In / Providers → Google → Enable. Jangan tampal ke chat.
+
+**B. URL log masuk di Supabase**
+1. Supabase → Authentication → URL Configuration.
+2. Site URL: `https://rpt-rph-generator-2027.netlify.app`.
+3. Redirect URLs: tambah `https://rpt-rph-generator-2027.netlify.app/auth/callback.html`.
+4. Authentication → Sign In / Providers → Email: pastikan **Magic Link aktif**. Log masuk kata laluan tidak digunakan oleh aplikasi.
+
+**C. SMTP (disyorkan)** — Supabase → Authentication → SMTP Settings. Masukkan butiran penghantar e-mel anda (contohnya Resend atau Brevo). Tanpa SMTP, Supabase hanya menghantar beberapa e-mel sejam.
+
+**D. Token API BCL**
+1. Log masuk BCL → tetapan API → jana token API.
+2. Supabase → Edge Functions → **Secrets** → Add new secret → Name: `BCL_API_TOKEN`, Value: token tadi → Save.
+3. Tanpa token ini, webhook diterima tetapi bayaran **tidak** diaktifkan. Ia direkod sebagai ralat dan boleh disemak semula oleh admin kemudian.
+
+**E. Jadi super admin** — log masuk ke laman dengan e-mel pemilik yang ditetapkan sebagai `bootstrap_admin_email`. Akaun itu dijadikan super admin secara automatik pada log masuk pertama. Menu Admin akan muncul di `/admin/`.
+
+**F. Kurikulum & takwim** — di `/admin/kurikulum.html` dan `/admin/kalendar.html`, muat naik DK KP2027 rasmi dan takwim KPM 2027. Masukkan kandungan, rekod semakan, kemudian terbitkan. Sebelum langkah ini, semua subjek dipaparkan sebagai "Dokumen kurikulum belum disahkan — penjanaan rasmi belum tersedia".
+
+**G. Uji bayaran, kemudian aktifkan borang BCL** — selepas langkah D, aktifkan borang #26005 dan buat satu bayaran ujian RM15 menggunakan akaun guru. Semak status PRO di "Langganan Saya" dan rekod di `/admin/bayaran.html`.
+
+**H. Semak draf** `privasi.html` dan `terma.html` (ini draf, bukan nasihat undang-undang), serta kuota PERCUMA di `/admin/tetapan.html`.
 
 ---
 
@@ -86,6 +113,6 @@ Nota: BCL **tidak** menandatangani webhook, jadi kunci API diperlukan untuk meny
 | Google OAuth Client Secret | Supabase → Auth → Providers → Google | Pemilik |
 | Kunci API SMTP | Supabase → Auth → SMTP | Pemilik |
 | `BCL_API_TOKEN` | Supabase → Edge Functions → Secrets | Pemilik |
-| Token laluan webhook BCL | Dijana secara rawak oleh sistem (Fasa 4) | Sistem |
+| Token laluan webhook BCL | Jadual `system_settings` (tersembunyi daripada guru) dan URL webhook BCL | Sistem (sudah dijana) |
 
 Tiada satu pun rahsia di atas disimpan dalam kod, Git, Netlify atau `public/js/config.js`.
