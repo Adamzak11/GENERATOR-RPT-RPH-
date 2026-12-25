@@ -543,6 +543,10 @@ Semua fail memasukkan data sebagai **draf** dan selamat dijalankan semula. Guru 
 | `dk-pendidikan-jasmani-tahun-1.sql` | DK Pendidikan Jasmani Tahun 1 (ISBN 978-967-420-807-3): 4 Bidang, 7 Subbidang, 167 standard (P49, K61, A57) disusun berselang-seli; Pendidikan Luar dan Akuatik Asas ditanda "pilihan sekolah" | `10-dk-tahun-1.test.sql` |
 | `dk-bahasa-inggeris-pendidikan-khas-tahun-1.sql` | DK Bahasa Inggeris (Pendidikan Khas) Tahun 1 (ISBN 978-967-420-816-5): 4 Skill, 9 Subskill, 21 standard; kategori PPKI tanpa laluan khusus; agihan selari | `10-dk-tahun-1.test.sql` |
 
+**Status pada projek sebenar (25 Dis 2026):** takwim 2027 dan keenam-enam DK di atas sudah **diterbitkan**, dengan rekod semakan
+"Disemak oleh Claude atas arahan pemilik". Ujian sebagai guru (dibatalkan selepas itu): setiap subjek menghasilkan RPT Kumpulan A dan B
+dengan 42 minggu mengajar berisi, semua standard diliputi, dan RPH minggu 1 dipautkan.
+
 ### Pengesahan pada projek sebenar (25 Dis 2026)
 - Cap jari skema jauh sama dengan setempat (polisi, lajur, trigger, grant).
 - Sebagai pengguna palsu bukan admin: semua 6 fungsi admin **ditolak**, `UPDATE profiles.pro_expires_at` **ditolak**,
