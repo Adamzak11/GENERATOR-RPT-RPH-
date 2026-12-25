@@ -10,7 +10,7 @@ import { KATEGORI, LABEL_BELUM_DISAHKAN, fmtDate } from '../core/format.js';
   const state = { category: null, year: null, pathway: null, subject: null };
   const box = h('div');
   append(main,
-    h('p', { class: 'muted' }, 'RPT disusun secara automatik daripada kandungan Dokumen Kurikulum (DK) rasmi yang telah disahkan, mengikut minggu persekolahan dalam kalendar akademik. Anda boleh mengedit catatan setiap minggu selepas dijana.'),
+    h('p', { class: 'muted' }, 'RPT disusun secara automatik daripada kandungan dokumen kurikulum rasmi (DK atau DSKP) yang telah disahkan, mengikut minggu persekolahan dalam kalendar akademik. Anda boleh mengedit catatan setiap minggu selepas dijana.'),
     box);
 
   const [{ data: subjects, error }, { data: pathways }, { data: calendars }, { data: classes }] = await Promise.all([

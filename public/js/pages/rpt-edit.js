@@ -3,7 +3,7 @@ import { h, clear, uuidParam, param, append } from '../core/dom.js';
 import { mountPage } from '../core/layout.js';
 import { field, toast, toastError, confirmDialog, formDialog, busy, badge, emptyState, loading } from '../core/ui.js';
 import { fmtDate, fmtDateShort, KATEGORI, JENIS_MINGGU } from '../core/format.js';
-import { loadRpt, sourceNote, weekUnits } from '../core/data.js';
+import { loadRpt, sourceNote, weekUnits, weekItemTag } from '../core/data.js';
 import { downloadRptDocx, downloadRptXlsx } from '../export/rpt-export.js';
 import { officialItem } from '../core/widgets.js';
 
@@ -88,14 +88,14 @@ import { officialItem } from '../core/widgets.js';
       h('td', {},
         !isSchool ? h('div', {}, badge(JENIS_MINGGU[w.week_type], w.week_type === 'cuti' ? 'warn' : 'info'), w.week_label ? ` ${w.week_label}` : '') : null,
         weekUnits(w).map((u) => h('div', {}, h('strong', {}, u))),
-        w.rpt_week_items.map(officialItem),
+        w.rpt_week_items.map((it) => officialItem(it, weekItemTag(it, w))),
         isSchool && !w.rpt_week_items.length ? h('span', { class: 'muted small' }, 'Tiada kandungan baharu (pengukuhan / ulang kaji).') : null),
       h('td', {}, notes),
       h('td', {}, isSchool ? h('a', { class: 'button button-small button-secondary', href: `/app/jana-rph.html?minggu=${w.id}` }, 'Jana RPH') : null));
   });
   append(main, h('section', { class: 'panel' },
     h('div', { class: 'row row-between' }, h('h2', {}, 'Rancangan mingguan'), saveBtn),
-    h('p', { class: 'small muted' }, 'Kandungan berlatar biru ialah teks rasmi daripada Dokumen Kurikulum dan tidak boleh diubah. Tulis catatan anda di lajur "Catatan guru".'),
+    h('p', { class: 'small muted' }, 'Kandungan berlatar biru ialah teks rasmi daripada dokumen kurikulum dan tidak boleh diubah. Tulis catatan anda di lajur "Catatan guru".'),
     h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
       h('thead', {}, h('tr', {}, ['Minggu', 'Kandungan kurikulum (rasmi)', 'Catatan guru', ''].map((x) => h('th', { scope: 'col' }, x)))),
       h('tbody', {}, rows)))));

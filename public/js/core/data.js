@@ -39,17 +39,25 @@ export async function loadRph(client, id) {
 
 /** Tajuk unit bagi satu minggu: semua unit yang dimiliki item minggu itu (subjek bahasa: beberapa kemahiran seminggu). */
 export function weekUnits(w) {
+  const label = (u) => [u.official_code, u.title].filter(Boolean).join(' ');
   const units = new Map();
   for (const it of w.rpt_week_items) {
     const u = it.curriculum_items?.curriculum_units;
-    if (u) units.set(u.id, u);
+    // DSKP berbilang komponen mengulang kod (cth. Asas 3M), jadi nama komponen diletakkan di hadapan.
+    if (u && !units.has(u.id)) units.set(u.id, itemTag(it) && !isOptional(it) ? `${itemTag(it)}: ${label(u)}` : label(u));
   }
-  const list = units.size ? [...units.values()] : w.curriculum_units ? [w.curriculum_units] : [];
-  return list.map((u) => [u.official_code, u.title].filter(Boolean).join(' '));
+  return units.size ? [...units.values()] : w.curriculum_units ? [label(w.curriculum_units)] : [];
 }
 
-/** Tanda "pilihan sekolah" jika jenis rasmi item menyatakannya (cth. Akuatik Asas), selain itu kosong. */
-export const optionalTag = (it) => (/pilihan sekolah/i.test(it.snapshot_type ?? '') ? it.snapshot_type.replace(/^[^:]*:\s*/, '') : '');
+/** Komponen atau modul item, iaitu teks selepas ':' dalam jenisnya (cth. "Standard Pembelajaran: Matematik"), selain itu kosong. */
+export const itemTag = (it) => /:\s*(.+)$/.exec(it.snapshot_type ?? '')?.[1] ?? '';
+const isOptional = (it) => /pilihan sekolah/i.test(it.snapshot_type ?? '');
+
+/** Tanda item dalam satu minggu RPT: hanya bila perlu, kerana lajur unit sudah menyebut komponennya. */
+export function weekItemTag(it, w) {
+  const mixed = new Set(w.rpt_week_items.map(itemTag)).size > 1;
+  return isOptional(it) || mixed ? itemTag(it) : '';
+}
 
 /** Benar jika huruf pertama teks ialah tulisan Jawi/Arab (dipaparkan dari kanan ke kiri). */
 export const isRtl = (s) => /^[^A-Za-z\u0590-\u08FF]*[\u0590-\u08FF]/.test(String(s ?? ''));

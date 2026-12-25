@@ -1,14 +1,14 @@
 // Bina model dokumen RPT/RPH (sama untuk Word, cetak/PDF dan Excel).
 // Teks rasmi diambil daripada salinan (snapshot) yang disimpan pelayan — tidak diubah.
 import { fmtDate, fmtDateShort, fmtDay, fmtTime, KATEGORI, JENIS_MINGGU, TAHAP_AKTIVITI } from '../core/format.js';
-import { sourceNote, weekUnits, optionalTag, isRtl } from '../core/data.js';
+import { sourceNote, weekUnits, itemTag, weekItemTag, isRtl } from '../core/data.js';
 
-const itemPara = (it) => ({
+const itemPara = (it, tag = itemTag(it)) => ({
   rtl: isRtl(it.snapshot_text),
   runs: [
     ...(it.snapshot_code ? [{ text: `${it.snapshot_code} `, bold: true }] : []),
     { text: it.snapshot_text },
-    ...(optionalTag(it) ? [{ text: ` [${optionalTag(it)}]`, italic: true }] : []),
+    ...(tag ? [{ text: ` [${tag}]`, italic: true }] : []),
     ...(it.snapshot_page_ref ? [{ text: ` (ms.\u00a0${it.snapshot_page_ref})`, italic: true }] : []),
   ],
 });
@@ -38,7 +38,7 @@ export function rptModel({ doc, weeks, events }, profile) {
         [{ runs: [{ text: `M${w.week_no}`, bold: true }] }],
         [`${fmtDateShort(w.start_date)} –\n${fmtDateShort(w.end_date)}`],
         school ? (weekUnits(w).length ? weekUnits(w) : ['']) : [{ runs: [{ text: JENIS_MINGGU[w.week_type].toUpperCase(), bold: true }, { text: w.week_label ? `\n${w.week_label}` : '' }] }],
-        w.rpt_week_items.length ? w.rpt_week_items.map(itemPara) : [school ? 'Pengukuhan / ulang kaji' : ''],
+        w.rpt_week_items.length ? w.rpt_week_items.map((it) => itemPara(it, weekItemTag(it, w))) : [school ? 'Pengukuhan / ulang kaji' : ''],
         [w.teacher_notes || ''],
       ];
     }),
@@ -52,7 +52,7 @@ export function rptSheet({ doc, weeks }, profile) {
   for (const w of weeks) {
     const base = [w.week_no, w.start_date, w.end_date, JENIS_MINGGU[w.week_type] + (w.week_label ? ` (${w.week_label})` : ''), weekUnits(w).join('; ')];
     if (!w.rpt_week_items.length) rows.push([...base, '', '', '', w.teacher_notes || '']);
-    w.rpt_week_items.forEach((it, i) => rows.push([...base, it.snapshot_code ?? '', it.snapshot_text + (optionalTag(it) ? ` [${optionalTag(it)}]` : ''), it.snapshot_page_ref ?? '',
+    w.rpt_week_items.forEach((it, i) => rows.push([...base, it.snapshot_code ?? '', it.snapshot_text + (weekItemTag(it, w) ? ` [${weekItemTag(it, w)}]` : ''), it.snapshot_page_ref ?? '',
       i === 0 ? (w.teacher_notes || '') : '']));
   }
   return {

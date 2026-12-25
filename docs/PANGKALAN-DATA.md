@@ -528,6 +528,7 @@ dan menyemak sempadan akses sebenar.
 | `20261221000007_pembetulan_storage_path.sql` | Membetulkan kekangan `curriculum_documents.storage_path`. Regex lama `{3,300}` melebihi had ulangan PostgreSQL (255) dan menyebabkan semua muat naik DK gagal. Pepijat ini ditemui oleh ujian E2E. |
 | `20261221000008_agihan_minggu.sql` | `generate_rpt`: jika standard kurang daripada minggu mengajar, standard bersambung ke minggu berikutnya supaya tiada minggu mengajar tanpa kandungan |
 | `20261221000009_agihan_selari.sql` | Lajur `subjects.agihan`: `berturutan` (lalai) atau `selari`. Bagi `selari` (subjek bahasa), setiap kemahiran diagihkan ke semua minggu serentak supaya setiap minggu meliputi mendengar, bertutur, membaca dan menulis |
+| `20261221000010_jenis_item.sql` | Had `curriculum_items.item_type` dilebarkan kepada 120 aksara supaya nama komponen DSKP boleh disimpan, contohnya "Standard Pembelajaran: Matematik" dalam Asas 3M |
 
 ### Data rasmi (`supabase/data/`)
 
@@ -551,13 +552,25 @@ Semua fail memasukkan data sebagai **draf** dan selamat dijalankan semula. Guru 
 | `dk-pendidikan-jasmani-pendidikan-khas-tahun-1.sql` | DK Pendidikan Jasmani (Pendidikan Khas) Tahun 1 (ISBN 978-967-420-824-0): 4 Bidang, 7 Subbidang, 107 standard; 8 ditanda "pilihan sekolah" | `10-dk-tahun-1.test.sql` |
 | `dk-pendidikan-moral-pendidikan-khas-tahun-1.sql` | DK Pendidikan Moral (Pendidikan Khas) Tahun 1 (ISBN 978-967-420-822-6): 3 Bidang, 8 Subbidang, 19 standard. PDF ialah imej tanpa teks, jadi ditaip semula. Subbidang 2.2 (ms. 24) mencetak kod 2.1.1 dan 2.1.2 sekali lagi; dikekalkan seperti dicetak | `10-dk-tahun-1.test.sql` |
 | `dk-pengurusan-kehidupan-pendidikan-khas-tahun-1.sql` | DK Pengurusan Kehidupan (Pendidikan Khas) Tahun 1 (ISBN 978-967-420-827-1): 5 Bidang, 10 Subbidang, 45 standard | `10-dk-tahun-1.test.sql` |
+| `dskp-ppki-tahun-2.sql` | DSKP KSSR (Semakan 2017) Pendidikan Khas (Masalah Pembelajaran) Tahun 2, Terbitan 2016: 6 subjek, 181 unit, 294 standard | `11-dskp-ppki-tahun-2-6.test.sql` |
+| `dskp-ppki-tahun-3.sql` | DSKP KSSR (Semakan 2017) Pendidikan Khas (Masalah Pembelajaran) Tahun 3, Terbitan 2017: 6 subjek, 188 unit, 328 standard | `11-dskp-ppki-tahun-2-6.test.sql` |
+| `dskp-ppki-tahun-4.sql` | DSKP KSSR (Semakan 2017) Pendidikan Khas (Masalah Pembelajaran) Tahun 4, Terbitan 2018: 12 subjek, 332 unit, 589 standard | `11-dskp-ppki-tahun-2-6.test.sql` |
+| `dskp-ppki-tahun-5.sql` | DSKP KSSR (Semakan 2017) Pendidikan Khas (Masalah Pembelajaran) Tahun 5, Terbitan 2019: 12 subjek, 334 unit, 697 standard | `11-dskp-ppki-tahun-2-6.test.sql` |
+| `dskp-ppki-tahun-6.sql` | DSKP KSSR (Semakan 2017) Pendidikan Khas (Masalah Pembelajaran) Tahun 6, Terbitan 2021: 12 subjek, 331 unit, 683 standard | `11-dskp-ppki-tahun-2-6.test.sql` |
 | `dk-pendidikan-asas-individu-ketidakupayaan-penglihatan-tahun-1.sql` | DK Pendidikan Asas Individu Ketidakupayaan Penglihatan Tahun 1 (ISBN 978-967-420-826-4): 6 Bidang, 12 Subbidang, 52 standard. Wajib bagi MBPK ketidakupayaan penglihatan (ms. 11); guru memilihnya sendiri | `10-dk-tahun-1.test.sql` |
 
 **Status pada projek sebenar (25 Dis 2026):** takwim 2027 dan keenam belas DK di atas (7 Kelas Perdana, 9 PPKI) sudah **diterbitkan**, dengan rekod semakan
 "Disemak oleh Claude atas arahan pemilik". Ujian sebagai guru (dibatalkan selepas itu): setiap subjek menghasilkan RPT Kumpulan A dan B
 dengan 42 minggu mengajar berisi, semua standard diliputi, dan RPH minggu 1 dipautkan.
 
-**Belum ada:** Bahasa Arab, set DK Kefungsian Sederhana dan Kefungsian Rendah, dan PPKI Tahun 2 hingga 6
+**DSKP PPKI Tahun 2 hingga 6 (25 Dis 2026):** kesemua 48 subjek (2,591 standard) juga sudah **diterbitkan**. KP2027 hanya bermula dengan Tahun 1 pada 2027, jadi tahun-tahun ini masih menggunakan KSSR (Semakan 2017). Tahun 2 dijadualkan bertukar pada 2028.
+
+- **Asal PDF:** salinan DSKP KPM dalam folder kurikulum awam PPKI SK Salak, kerana portal BPK tidak dapat dicapai. Tiga fail disahkan sama tepat (SHA-256) dengan sumber bebas lain. Pautan setiap fail ada dalam `curriculum_documents.official_url`.
+- **Semakan:** setiap standard dibandingkan dengan dua pembaca PDF; kira-kira 145 halaman dibandingkan dengan imej, termasuk sampel rawak dua halaman setiap dokumen.
+- **Silap cetak KPM** (kod berulang atau tidak sepadan) dikekalkan dan dicatat dalam `curriculum_documents.notes`. Standard dipautkan mengikut kedudukannya pada halaman, bukan mengikut nombor kod.
+- **Ujian langsung:** 48 subjek x 2 kalendar dijana sebagai guru palsu dan dibatalkan. Semua 42 minggu mengajar berisi, semua standard diliputi, dan RPH terpaut.
+
+**Belum ada:** Bahasa Arab, dan set DK Kefungsian Sederhana dan Kefungsian Rendah
 (DK KP2027 setakat ini hanya dijumpai untuk Tahun 1). Portal BPK menolak sambungan dari pelayan pembangunan.
 
 ### Pengesahan pada projek sebenar (25 Dis 2026)

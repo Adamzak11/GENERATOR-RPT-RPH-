@@ -4,7 +4,7 @@ import { h, uuidParam, param, fill, append } from '../core/dom.js';
 import { mountPage } from '../core/layout.js';
 import { field, toast, toastError, confirmDialog, formDialog, busy, emptyState, loading } from '../core/ui.js';
 import { fmtDate, fmtDay, fmtTime, KATEGORI, TAHAP_AKTIVITI, STATUS_DOKUMEN } from '../core/format.js';
-import { loadRph } from '../core/data.js';
+import { loadRph, itemTag } from '../core/data.js';
 import { officialItem } from '../core/widgets.js';
 import { downloadRphDocx } from '../export/rpt-export.js';
 
@@ -104,14 +104,14 @@ import { downloadRphDocx } from '../export/rpt-export.js';
       } }, 'Buang')));
     return h('section', { class: 'panel' },
       h('h2', {}, 'Kandungan kurikulum (rasmi)'),
-      h('p', { class: 'small muted' }, 'Teks rasmi disalin daripada Dokumen Kurikulum yang disahkan dan tidak boleh diubah di sini.'),
+      h('p', { class: 'small muted' }, 'Teks rasmi disalin daripada dokumen kurikulum yang disahkan dan tidak boleh diubah di sini.'),
       list.length ? h('div', { class: 'stack' }, list) : h('p', { class: 'muted' }, 'Tiada kandungan rasmi dipautkan.'),
       h('button', { type: 'button', class: 'button button-small button-secondary', onclick: () => addOfficial(doc, links) }, '+ Pautkan kandungan rasmi'));
   }
 
   async function addOfficial(doc, links) {
     const { data: items, error } = await client.from('curriculum_items')
-      .select('id, official_code, official_text, page_ref, sort_order, curriculum_units!inner(title, official_code, subject_id, sort_order)')
+      .select('id, item_type, official_code, official_text, page_ref, sort_order, curriculum_units!inner(title, official_code, subject_id, sort_order)')
       .eq('status', 'diterbitkan').eq('curriculum_units.subject_id', doc.subject_id).limit(1000);
     if (error) return toastError(error);
     const have = new Set(links.map((l) => l.curriculum_item_id));
@@ -120,7 +120,7 @@ import { downloadRphDocx } from '../export/rpt-export.js';
     if (!avail.length) return toast('Tiada kandungan rasmi diterbitkan yang boleh dipautkan untuk subjek ini.', 'error');
     const v = await formDialog({ title: 'Pautkan kandungan rasmi', submitText: 'Pautkan',
       fields: [{ name: 'item', label: 'Kandungan', required: true, options: avail.map((i) => ({ value: i.id,
-        label: `${i.curriculum_units.official_code ?? ''} ${i.curriculum_units.title} — ${i.official_code ? i.official_code + ' ' : ''}${i.official_text}`.slice(0, 180) })) }] });
+        label: `${itemTag({ snapshot_type: i.item_type }) ? itemTag({ snapshot_type: i.item_type }) + ': ' : ''}${i.curriculum_units.official_code ?? ''} ${i.curriculum_units.title} — ${i.official_code ? i.official_code + ' ' : ''}${i.official_text}`.slice(0, 180) })) }] });
     if (!v) return;
     const { error: err } = await client.from('rph_curriculum_links').insert({ rph_id: doc.id, curriculum_item_id: v.item,
       sort_order: (links.at(-1)?.sort_order ?? 0) + 1 });

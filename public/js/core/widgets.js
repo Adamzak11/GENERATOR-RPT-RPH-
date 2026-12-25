@@ -1,6 +1,6 @@
 // Komponen paparan yang dikongsi antara halaman.
 import { h } from './dom.js';
-import { optionalTag, isRtl } from './data.js';
+import { itemTag, isRtl } from './data.js';
 
 export function quotaBlock(sub) {
   const line = (label, used, quota) => h('div', { class: 'stack' },
@@ -14,11 +14,11 @@ export function quotaBlock(sub) {
 }
 
 /** Paparan satu item kurikulum rasmi (teks salinan — baca sahaja). */
-export function officialItem(it) {
+export function officialItem(it, tag = itemTag(it)) {
   const rtl = isRtl(it.snapshot_text);
   return h('div', { class: rtl ? 'official jawi' : 'official', dir: rtl ? 'rtl' : null },
     it.snapshot_code ? h('span', { class: 'official-code' }, it.snapshot_code) : null,
     h('span', {}, it.snapshot_text),
-    optionalTag(it) ? h('span', { class: 'official-ref' }, ` [${optionalTag(it)}]`) : null,
+    tag ? h('span', { class: 'official-ref' }, ` [${tag}]`) : null,
     it.snapshot_page_ref ? h('span', { class: 'official-ref' }, ` (ms. ${it.snapshot_page_ref})`) : null);
 }

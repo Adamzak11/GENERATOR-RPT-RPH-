@@ -370,7 +370,7 @@ const BUCKET = 'curriculum-sources';
   async function editItem(u, it) {
     const v = await formDialog({ title: it ? 'Edit item' : `Tambah item — ${u.title.slice(0, 60)}`,
       intro: 'Salin teks TEPAT daripada dokumen rasmi (termasuk kod). Teks ini akan dipaparkan kepada guru tanpa pengubahsuaian.', fields: [
-        { name: 'item_type', label: 'Jenis (cth. Standard Kandungan, Standard Pembelajaran)', required: true, maxlength: 60, value: it?.item_type ?? '' },
+        { name: 'item_type', label: 'Jenis (cth. Standard Kandungan, Standard Pembelajaran)', required: true, maxlength: 120, value: it?.item_type ?? '' },
         { name: 'official_code', label: 'Kod rasmi (jika ada)', maxlength: 40, value: it?.official_code ?? '' },
         { name: 'official_text', label: 'Teks rasmi', type: 'textarea', required: true, maxlength: 5000, value: it?.official_text ?? '' },
         { name: 'page_ref', label: 'Muka surat', maxlength: 40, value: it?.page_ref ?? '' },

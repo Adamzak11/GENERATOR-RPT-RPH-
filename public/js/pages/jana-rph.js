@@ -90,7 +90,7 @@ import { officialItem } from '../core/widgets.js';
       const items = [...w.rpt_week_items].sort((a, b) => a.sort_order - b.sort_order);
       fill(preview, h('h3', {}, 'Kandungan rasmi minggu ini'),
         w.week_type !== 'persekolahan' ? h('div', { class: 'alert alert-warn' }, `Minggu ini ditanda ${JENIS_MINGGU[w.week_type]}${w.week_label ? ` (${w.week_label})` : ''}.`) : null,
-        items.length ? h('div', { class: 'stack' }, items.map(officialItem)) : h('p', { class: 'muted' }, 'Tiada kandungan rasmi untuk minggu ini.'));
+        items.length ? h('div', { class: 'stack' }, items.map((it) => officialItem(it))) : h('p', { class: 'muted' }, 'Tiada kandungan rasmi untuk minggu ini.'));
     };
     weekSel.addEventListener('change', showWeek);
     fill(weekBox, 
