@@ -545,13 +545,20 @@ Semua fail memasukkan data sebagai **draf** dan selamat dijalankan semula. Guru 
 | `dk-pendidikan-moral-tahun-1.sql` | DK Pendidikan Moral Tahun 1 (ISBN 978-967-420-803-5): 5 Bidang, 19 Tajuk, 57 standard. **Fail diambil daripada salinan di gurubesar.my (bertarikh 17 Nov 2026), bukan terus dari BPK**; semak semula jika BPK mengeluarkan versi baharu | `10-dk-tahun-1.test.sql` |
 | `dk-pendidikan-islam-tahun-1.sql` | DK Pendidikan Islam Tahun 1 (ISBN 978-967-420-802-8): 7 Bidang, 9 Subbidang, 24 standard **dalam tulisan Jawi asal**. Ralat pengekodan PDF (lam-alif dan kalimah Allah terbalik) dibetulkan mengikut imej halaman | `10-dk-tahun-1.test.sql`, `tests/jawi.test.mjs` |
 | `dk-pendidikan-islam-pendidikan-khas-tahun-1.sql` | DK Pendidikan Islam (Pendidikan Khas) Tahun 1 (ISBN 978-967-420-821-9): 6 Bidang, 8 Subbidang, 31 standard | `10-dk-tahun-1.test.sql` |
+| `dk-bahasa-melayu-pendidikan-khas-tahun-1.sql` | DK Bahasa Melayu (Pendidikan Khas) Tahun 1 (ISBN 978-967-420-815-8): 4 Kemahiran, 4 Subkemahiran, 14 standard; agihan selari | `10-dk-tahun-1.test.sql` |
+| `dk-matematik-pendidikan-khas-tahun-1.sql` | DK Matematik (Pendidikan Khas) Tahun 1 (ISBN 978-967-420-819-6): 4 Tajuk, 8 Subtajuk, 20 standard | `10-dk-tahun-1.test.sql` |
+| `dk-alam-dan-manusia-pendidikan-khas-tahun-1.sql` | DK Alam dan Manusia (Pendidikan Khas) Tahun 1 (ISBN 978-967-420-823-3): 6 Tema, 8 Tajuk, 65 standard | `10-dk-tahun-1.test.sql` |
+| `dk-pendidikan-jasmani-pendidikan-khas-tahun-1.sql` | DK Pendidikan Jasmani (Pendidikan Khas) Tahun 1 (ISBN 978-967-420-824-0): 4 Bidang, 7 Subbidang, 107 standard; 8 ditanda "pilihan sekolah" | `10-dk-tahun-1.test.sql` |
+| `dk-pendidikan-moral-pendidikan-khas-tahun-1.sql` | DK Pendidikan Moral (Pendidikan Khas) Tahun 1 (ISBN 978-967-420-822-6): 3 Bidang, 8 Subbidang, 19 standard. PDF ialah imej tanpa teks, jadi ditaip semula. Subbidang 2.2 (ms. 24) mencetak kod 2.1.1 dan 2.1.2 sekali lagi; dikekalkan seperti dicetak | `10-dk-tahun-1.test.sql` |
+| `dk-pengurusan-kehidupan-pendidikan-khas-tahun-1.sql` | DK Pengurusan Kehidupan (Pendidikan Khas) Tahun 1 (ISBN 978-967-420-827-1): 5 Bidang, 10 Subbidang, 45 standard | `10-dk-tahun-1.test.sql` |
+| `dk-pendidikan-asas-individu-ketidakupayaan-penglihatan-tahun-1.sql` | DK Pendidikan Asas Individu Ketidakupayaan Penglihatan Tahun 1 (ISBN 978-967-420-826-4): 6 Bidang, 12 Subbidang, 52 standard. Wajib bagi MBPK ketidakupayaan penglihatan (ms. 11); guru memilihnya sendiri | `10-dk-tahun-1.test.sql` |
 
-**Status pada projek sebenar (25 Dis 2026):** takwim 2027 dan kesembilan-sembilan DK di atas sudah **diterbitkan**, dengan rekod semakan
+**Status pada projek sebenar (25 Dis 2026):** takwim 2027 dan keenam belas DK di atas (7 Kelas Perdana, 9 PPKI) sudah **diterbitkan**, dengan rekod semakan
 "Disemak oleh Claude atas arahan pemilik". Ujian sebagai guru (dibatalkan selepas itu): setiap subjek menghasilkan RPT Kumpulan A dan B
 dengan 42 minggu mengajar berisi, semua standard diliputi, dan RPH minggu 1 dipautkan.
 
-**Belum ada:** Bahasa Arab, dan DK Pendidikan Khas selain Bahasa Inggeris dan Pendidikan Islam. Portal BPK menolak
-sambungan dari pelayan pembangunan, dan salinan di Google Drive PPD Saratok disekat muat turun oleh pemiliknya.
+**Belum ada:** Bahasa Arab, set DK Kefungsian Sederhana dan Kefungsian Rendah, dan PPKI Tahun 2 hingga 6
+(DK KP2027 setakat ini hanya dijumpai untuk Tahun 1). Portal BPK menolak sambungan dari pelayan pembangunan.
 
 ### Pengesahan pada projek sebenar (25 Dis 2026)
 - Cap jari skema jauh sama dengan setempat (polisi, lajur, trigger, grant).

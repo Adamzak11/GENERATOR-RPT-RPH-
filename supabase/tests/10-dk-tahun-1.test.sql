@@ -1,4 +1,4 @@
--- Ujian 10: DK Tahun 1 lain (BM, BI, Alam dan Manusia, PJ, Pendidikan Islam, Pendidikan Moral, BI dan Pendidikan Islam Pendidikan Khas): struktur, keterlihatan, agihan RPT dan RPH
+-- Ujian 10: DK Tahun 1 lain (BM, BI, Alam dan Manusia, PJ, Pendidikan Islam, Pendidikan Moral, dan sembilan DK Pendidikan Khas): struktur, keterlihatan, agihan RPT dan RPH
 \set QUIET on
 \ir ../data/takwim-2027.sql
 \ir ../data/dk-bahasa-melayu-sk-tahun-1.sql
@@ -13,25 +13,38 @@
 \ir ../data/dk-pendidikan-islam-tahun-1.sql
 \ir ../data/dk-pendidikan-islam-tahun-1.sql
 \ir ../data/dk-pendidikan-islam-pendidikan-khas-tahun-1.sql
+\ir ../data/dk-bahasa-melayu-pendidikan-khas-tahun-1.sql
+\ir ../data/dk-matematik-pendidikan-khas-tahun-1.sql
+\ir ../data/dk-alam-dan-manusia-pendidikan-khas-tahun-1.sql
+\ir ../data/dk-pendidikan-jasmani-pendidikan-khas-tahun-1.sql
+\ir ../data/dk-pendidikan-moral-pendidikan-khas-tahun-1.sql
+\ir ../data/dk-pendidikan-moral-pendidikan-khas-tahun-1.sql
+\ir ../data/dk-pengurusan-kehidupan-pendidikan-khas-tahun-1.sql
+\ir ../data/dk-pendidikan-asas-individu-ketidakupayaan-penglihatan-tahun-1.sql
 select tests.create_user('admin10@ujian.test', 'Admin 10') as uadm \gset
 select tests.create_user('guru10@ujian.test', 'Guru 10') as ua \gset
 insert into public.admin_users (user_id, role) values (:'uadm', 'super_admin');
-update public.subscription_plans set rpt_quota = 50 where rpt_quota is not null;
+update public.subscription_plans set rpt_quota = 50, daily_doc_limit = 100 where rpt_quota is not null; -- ujian ini menjana 30 RPT
 
 create temp table dk10 as
 select s.id, s.name, s.education_category as kat, s.agihan, s.governing_document_id as doc from public.subjects s
- where s.name in ('Bahasa Melayu', 'Bahasa Inggeris', 'Alam dan Manusia: Pembelajaran Bersepadu', 'Pendidikan Jasmani', 'Pendidikan Moral', 'Bahasa Inggeris (Pendidikan Khas)', 'Pendidikan Islam', 'Pendidikan Islam (Pendidikan Khas)');
+ where s.name in ('Bahasa Melayu', 'Bahasa Inggeris', 'Alam dan Manusia: Pembelajaran Bersepadu', 'Pendidikan Jasmani', 'Pendidikan Moral', 'Pendidikan Islam')
+    or s.education_category = 'ppki';
 grant select on dk10 to authenticated;
 
 select tests.eq((select string_agg(d.name || '=' || (select count(*) from public.curriculum_units u where u.subject_id = d.id and u.parent_id is null)
     || '/' || (select count(*) from public.curriculum_units u where u.subject_id = d.id and u.parent_id is not null)
     || '/' || (select count(*) from public.curriculum_items i where i.document_id = d.doc), '; ' order by d.name) from dk10 d),
-  'Alam dan Manusia: Pembelajaran Bersepadu=6/8/83; Bahasa Inggeris=4/13/24; Bahasa Inggeris (Pendidikan Khas)=4/9/21; Bahasa Melayu=4/9/26; Pendidikan Islam=7/9/24; Pendidikan Islam (Pendidikan Khas)=6/8/31; Pendidikan Jasmani=4/7/167; Pendidikan Moral=5/19/57',
+  'Alam dan Manusia: Pembelajaran Bersepadu=6/8/83; Alam dan Manusia: Pembelajaran Bersepadu (Pendidikan Khas)=6/8/65; Bahasa Inggeris=4/13/24; Bahasa Inggeris (Pendidikan Khas)=4/9/21; Bahasa Melayu=4/9/26; Bahasa Melayu (Pendidikan Khas)=4/4/14; Matematik (Pendidikan Khas)=4/8/20; Pendidikan Asas Individu Ketidakupayaan Penglihatan=6/12/52; Pendidikan Islam=7/9/24; Pendidikan Islam (Pendidikan Khas)=6/8/31; Pendidikan Jasmani=4/7/167; Pendidikan Jasmani (Pendidikan Khas)=4/7/107; Pendidikan Moral=5/19/57; Pendidikan Moral (Pendidikan Khas)=3/8/19; Pengurusan Kehidupan (Pendidikan Khas)=5/10/45',
   'bilangan unit utama/sub-unit/standard setiap DK');
-select tests.eq((select string_agg(name, ',' order by name) from dk10 where kat = 'ppki'), 'Bahasa Inggeris (Pendidikan Khas),Pendidikan Islam (Pendidikan Khas)', 'DK Pendidikan Khas dalam kategori PPKI sahaja');
+select tests.ok((select count(*) = 9 and bool_and(name like '%(Pendidikan Khas)' or name = 'Pendidikan Asas Individu Ketidakupayaan Penglihatan') from dk10 where kat = 'ppki'), 'sembilan DK Pendidikan Khas dalam kategori PPKI');
+select tests.eq((select count(*)::int from dk10 where kat = 'perdana' and name like '%Khas%'), 0, 'tiada DK Pendidikan Khas dalam Kelas Perdana');
 select tests.eq((select count(*)::int from public.curriculum_items i join dk10 d on d.doc = i.document_id where i.official_text ilike 'No Learning Standard%'), 0, 'baris "No Learning Standard" tidak dimasukkan');
-select tests.eq((select count(*)::int from public.curriculum_items i join dk10 d on d.doc = i.document_id where i.item_type like '%(pilihan sekolah)'), 9, '9 standard PJ ditanda pilihan sekolah');
-select tests.eq((select count(*)::int from (select i.document_id, i.official_code from public.curriculum_items i join dk10 d on d.doc = i.document_id group by 1, 2 having count(*) > 1) x), 0, 'tiada kod berulang');
+select tests.eq((select count(*)::int from public.curriculum_items i join dk10 d on d.doc = i.document_id where i.item_type like '%(pilihan sekolah)'), 17, '17 standard PJ (9 perdana, 8 PPKI) ditanda pilihan sekolah');
+select tests.eq((select string_agg(x.name || ' ' || x.official_code, ',' order by x.official_code) from (select d.name, i.official_code from public.curriculum_items i join dk10 d on d.doc = i.document_id group by 1, 2 having count(*) > 1) x),
+  'Pendidikan Moral (Pendidikan Khas) 2.1.1,Pendidikan Moral (Pendidikan Khas) 2.1.2', 'kod berulang hanya di Moral PPKI, seperti dicetak dalam DK (ms. 24)');
+select tests.eq((select string_agg(i.official_text, '|' order by i.sort_order) from public.curriculum_items i join public.curriculum_units u on u.id = i.unit_id join dk10 d on d.id = u.subject_id where d.name = 'Pendidikan Moral (Pendidikan Khas)' and u.official_code = '2.2'),
+  'Menyatakan cara menyayangi ahli keluarga.|Menunjukkan cara menyayangi ahli keluarga.', 'standard 2.2 Moral PPKI dipautkan ke subbidang yang betul');
 
 select tests.login(:'ua');
 select tests.eq((select count(*)::int from public.curriculum_items i join dk10 d on d.doc = i.document_id), 0, 'guru tidak nampak standard draf');
@@ -59,8 +72,8 @@ create temp view wk10 as select r.name, r.agihan, r.state_group, r.rpt, w.id as 
     (select count(*) from public.rpt_week_items i where i.weekly_plan_id = w.id) as n,
     (select count(distinct split_part(regexp_replace(i.snapshot_code, '^[PKA]', ''), '.', 1)) from public.rpt_week_items i where i.weekly_plan_id = w.id) as bidang
   from rpt10 r join public.rpt_weekly_plans w on w.rpt_id = r.rpt where w.week_type = 'persekolahan';
-select tests.eq((select count(*)::int from rpt10), 16, '8 subjek x 2 kalendar dijana');
-select tests.ok((select bool_and(n > 0) and count(*) = 672 from wk10), 'semua 42 minggu mengajar berisi bagi setiap RPT');
+select tests.eq((select count(*)::int from rpt10), 30, '15 subjek x 2 kalendar dijana');
+select tests.ok((select bool_and(n > 0) and count(*) = 1260 from wk10), 'semua 42 minggu mengajar berisi bagi setiap RPT');
 select tests.ok((select bool_and((select count(distinct i.curriculum_item_id) from public.rpt_week_items i join public.rpt_weekly_plans w on w.id = i.weekly_plan_id where w.rpt_id = r.rpt)
   = (select count(*) from public.curriculum_items ci where ci.document_id = r.doc)) from rpt10 r), 'semua standard diliputi dalam setiap RPT');
 select tests.ok((select bool_and(n = 4 and bidang = 4) from wk10 where agihan = 'selari'), 'subjek bahasa: empat kemahiran setiap minggu');
