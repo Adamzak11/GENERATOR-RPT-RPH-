@@ -5,15 +5,17 @@
 //   Block = { type: 'heading', text, level: 1|2 }
 //         | { type: 'para', runs: Run[] | text, align?: 'center'|'left', size? }
 //         | { type: 'table', header: Cell[], rows: Cell[][], widths?: number[] (peratus) }
+//   Paragraph boleh ada rtl: true (tulisan Jawi, kanan ke kiri)
 //   Run  = { text, bold?, italic?, color? }
 //   Cell = string | Paragraph[]  (Paragraph = { runs: Run[] } | string)
 import { zip, xmlEscape } from './zip.js';
+import { isRtl } from '../core/data.js';
 
 const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 
 function run(r) {
-  const props = [r.bold ? '<w:b/>' : '', r.italic ? '<w:i/>' : '', r.color ? `<w:color w:val="${r.color}"/>` : '',
-    r.size ? `<w:sz w:val="${r.size}"/>` : ''].join('');
+  const props = [r.bold ? '<w:b/><w:bCs/>' : '', r.italic ? '<w:i/><w:iCs/>' : '', r.color ? `<w:color w:val="${r.color}"/>` : '',
+    r.size ? `<w:sz w:val="${r.size}"/><w:szCs w:val="${r.size}"/>` : '', isRtl(r.text) ? '<w:rtl/>' : ''].join('');
   const lines = String(r.text ?? '').split('\n');
   const parts = lines.map((l, i) => `${i ? '<w:br/>' : ''}<w:t xml:space="preserve">${xmlEscape(l)}</w:t>`).join('');
   return `<w:r>${props ? `<w:rPr>${props}</w:rPr>` : ''}${parts}</w:r>`;
@@ -21,8 +23,9 @@ function run(r) {
 
 function para(p, { style, align } = {}) {
   const runs = typeof p === 'string' ? [{ text: p }] : (p.runs ?? [{ text: p.text ?? '' }]);
-  const ppr = [style ? `<w:pStyle w:val="${style}"/>` : '', align || p.align ? `<w:jc w:val="${align || p.align}"/>` : '',
-    '<w:spacing w:after="60"/>'].join('');
+  // Susunan elemen mengikut skema OOXML: pStyle, bidi, spacing, jc.
+  const ppr = [style ? `<w:pStyle w:val="${style}"/>` : '', p.rtl ? '<w:bidi/>' : '', '<w:spacing w:after="60"/>',
+    align || p.align ? `<w:jc w:val="${align || p.align}"/>` : ''].join('');
   return `<w:p><w:pPr>${ppr}</w:pPr>${runs.map(run).join('')}</w:p>`;
 }
 

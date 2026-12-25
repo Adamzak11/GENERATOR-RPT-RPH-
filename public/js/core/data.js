@@ -51,6 +51,9 @@ export function weekUnits(w) {
 /** Tanda "pilihan sekolah" jika jenis rasmi item menyatakannya (cth. Akuatik Asas), selain itu kosong. */
 export const optionalTag = (it) => (/pilihan sekolah/i.test(it.snapshot_type ?? '') ? it.snapshot_type.replace(/^[^:]*:\s*/, '') : '');
 
+/** Benar jika huruf pertama teks ialah tulisan Jawi/Arab (dipaparkan dari kanan ke kiri). */
+export const isRtl = (s) => /^[^A-Za-z\u0590-\u08FF]*[\u0590-\u08FF]/.test(String(s ?? ''));
+
 /** Nota sumber untuk dokumen yang dieksport. */
 export function sourceNote(cd) {
   if (!cd) return 'Kandungan rasmi: rujuk Dokumen Kurikulum KPM yang disahkan.';

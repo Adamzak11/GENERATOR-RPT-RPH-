@@ -1,14 +1,15 @@
 // Bina model dokumen RPT/RPH (sama untuk Word, cetak/PDF dan Excel).
 // Teks rasmi diambil daripada salinan (snapshot) yang disimpan pelayan — tidak diubah.
 import { fmtDate, fmtDateShort, fmtDay, fmtTime, KATEGORI, JENIS_MINGGU, TAHAP_AKTIVITI } from '../core/format.js';
-import { sourceNote, weekUnits, optionalTag } from '../core/data.js';
+import { sourceNote, weekUnits, optionalTag, isRtl } from '../core/data.js';
 
 const itemPara = (it) => ({
+  rtl: isRtl(it.snapshot_text),
   runs: [
     ...(it.snapshot_code ? [{ text: `${it.snapshot_code} `, bold: true }] : []),
     { text: it.snapshot_text },
     ...(optionalTag(it) ? [{ text: ` [${optionalTag(it)}]`, italic: true }] : []),
-    ...(it.snapshot_page_ref ? [{ text: ` (ms. ${it.snapshot_page_ref})`, italic: true }] : []),
+    ...(it.snapshot_page_ref ? [{ text: ` (ms.\u00a0${it.snapshot_page_ref})`, italic: true }] : []),
   ],
 });
 

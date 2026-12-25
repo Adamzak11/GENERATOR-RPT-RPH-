@@ -21,13 +21,14 @@ function runs(p) {
 
 function cell(tag, c) {
   const paras = Array.isArray(c) ? c : [c];
-  return h(tag, {}, paras.map((p, i) => (paras.length > 1 ? h('div', { class: i ? 'cell-para' : null }, runs(p)) : runs(p))));
+  return h(tag, {}, paras.map((p, i) => (paras.length > 1 || p.rtl
+    ? h('div', { class: [i ? 'cell-para' : '', p.rtl ? 'jawi' : ''].join(' ').trim() || null, dir: p.rtl ? 'rtl' : null }, runs(p)) : runs(p))));
 }
 
 function renderModel(model) {
   return model.blocks.map((b) => {
     if (b.type === 'heading') return h(b.level === 2 ? 'h2' : 'h1', {}, b.text);
-    if (b.type === 'para') return h('p', { class: [b.align === 'center' ? 'center' : '', b.size ? 'source-note' : ''].join(' ').trim() || null }, runs(b));
+    if (b.type === 'para') return h('p', { class: [b.align === 'center' ? 'center' : '', b.size ? 'source-note' : '', b.rtl ? 'jawi' : ''].join(' ').trim() || null, dir: b.rtl ? 'rtl' : null }, runs(b));
     if (b.type === 'table') {
       return h('table', {},
         h('colgroup', {}, (b.widths ?? []).map((w) => h('col', { class: `w-${Math.round(w)}` }))),

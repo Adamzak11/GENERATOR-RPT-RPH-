@@ -300,7 +300,7 @@ const BUCKET = 'curriculum-sources';
         contentActions('curriculum_units', 'unit', u, () => editUnit(subject, u, docs, units)),
         u.curriculum_items.length ? table(['Kod', 'Teks rasmi', 'Jenis', 'Ms.', 'Status', 'Tindakan'],
           [...u.curriculum_items].sort((a, b) => a.sort_order - b.sort_order).map((it) => h('tr', {},
-            h('td', {}, it.official_code ?? '—'), h('td', {}, it.official_text), h('td', { class: 'small' }, it.item_type),
+            h('td', {}, it.official_code ?? '—'), h('td', { dir: 'auto', class: 'pre-line' }, it.official_text), h('td', { class: 'small' }, it.item_type),
             h('td', { class: 'small' }, it.page_ref || '—'),
             h('td', {}, statusBadge(it.status), h('div', {}, reviewLabel(itemReview.get(it.id)))),
             h('td', {}, contentActions('curriculum_items', 'item', { ...it, title: it.official_text.slice(0, 60) }, () => editItem(u, it))))))

@@ -189,6 +189,11 @@ legend { font-weight: 700; padding: 0 0.4rem; }
 .week-acara td { background: #eaf6f1; }
 .official { background: #f6f8fb; border-left: 4px solid var(--c-primary); padding: 0.4rem 0.6rem; margin: 0.25rem 0; border-radius: 4px; white-space: pre-line; }
 .official-code { font-weight: 700; margin-right: 0.35rem; }
+/* Tulisan Jawi: kanan ke kiri, saiz lebih besar supaya mudah dibaca */
+.jawi { text-align: right; font-family: "Sakkal Majalla", "Noto Naskh Arabic", "Geeza Pro", "Arial", sans-serif; font-size: 1.15em; line-height: 1.7; }
+.official.jawi { border-left: 0; border-right: 4px solid var(--c-primary); }
+.jawi .official-code { margin-right: 0; margin-left: 0.35rem; }
+.pre-line { white-space: pre-line; }
 .official-ref { color: var(--c-muted); font-size: 0.85rem; }
 
 /* Lencana & amaran */

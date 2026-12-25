@@ -1,6 +1,7 @@
 // Penjana fail Excel (.xlsx) minimum. Tiada kebergantungan luar.
 // sheets: [{ name, columns: [{ header, width }], rows: (string|number|null)[][], title? }]
 import { zip, xmlEscape } from './zip.js';
+import { isRtl } from '../core/data.js';
 
 function colName(i) {
   let s = '';
@@ -36,7 +37,7 @@ export function sheetXml(sheet) {
   rows.push(`<row r="${r}">${sheet.columns.map((c, i) => cell(`${colName(i)}${r}`, c.header, 2)).join('')}</row>`);
   r += 1;
   for (const row of sheet.rows) {
-    rows.push(`<row r="${r}">${row.map((v, i) => cell(`${colName(i)}${r}`, v, 3)).join('')}</row>`);
+    rows.push(`<row r="${r}">${row.map((v, i) => cell(`${colName(i)}${r}`, v, isRtl(v) ? 4 : 3)).join('')}</row>`);
     r += 1;
   }
   const cols = sheet.columns.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${c.width ?? 20}" customWidth="1"/>`).join('');
@@ -50,11 +51,12 @@ const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE6E6E6"/><bgColor indexed="64"/></patternFill></fill></fills>
 <borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="4">
+<cellXfs count="5">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
 <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
 <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
 <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="top" wrapText="1" readingOrder="2"/></xf>
 </cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`;

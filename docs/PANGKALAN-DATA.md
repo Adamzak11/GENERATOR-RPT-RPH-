@@ -543,12 +543,14 @@ Semua fail memasukkan data sebagai **draf** dan selamat dijalankan semula. Guru 
 | `dk-pendidikan-jasmani-tahun-1.sql` | DK Pendidikan Jasmani Tahun 1 (ISBN 978-967-420-807-3): 4 Bidang, 7 Subbidang, 167 standard (P49, K61, A57) disusun berselang-seli; Pendidikan Luar dan Akuatik Asas ditanda "pilihan sekolah" | `10-dk-tahun-1.test.sql` |
 | `dk-bahasa-inggeris-pendidikan-khas-tahun-1.sql` | DK Bahasa Inggeris (Pendidikan Khas) Tahun 1 (ISBN 978-967-420-816-5): 4 Skill, 9 Subskill, 21 standard; kategori PPKI tanpa laluan khusus; agihan selari | `10-dk-tahun-1.test.sql` |
 | `dk-pendidikan-moral-tahun-1.sql` | DK Pendidikan Moral Tahun 1 (ISBN 978-967-420-803-5): 5 Bidang, 19 Tajuk, 57 standard. **Fail diambil daripada salinan di gurubesar.my (bertarikh 17 Nov 2026), bukan terus dari BPK**; semak semula jika BPK mengeluarkan versi baharu | `10-dk-tahun-1.test.sql` |
+| `dk-pendidikan-islam-tahun-1.sql` | DK Pendidikan Islam Tahun 1 (ISBN 978-967-420-802-8): 7 Bidang, 9 Subbidang, 24 standard **dalam tulisan Jawi asal**. Ralat pengekodan PDF (lam-alif dan kalimah Allah terbalik) dibetulkan mengikut imej halaman | `10-dk-tahun-1.test.sql`, `tests/jawi.test.mjs` |
+| `dk-pendidikan-islam-pendidikan-khas-tahun-1.sql` | DK Pendidikan Islam (Pendidikan Khas) Tahun 1 (ISBN 978-967-420-821-9): 6 Bidang, 8 Subbidang, 31 standard | `10-dk-tahun-1.test.sql` |
 
-**Status pada projek sebenar (25 Dis 2026):** takwim 2027 dan ketujuh-tujuh DK di atas sudah **diterbitkan**, dengan rekod semakan
+**Status pada projek sebenar (25 Dis 2026):** takwim 2027 dan kesembilan-sembilan DK di atas sudah **diterbitkan**, dengan rekod semakan
 "Disemak oleh Claude atas arahan pemilik". Ujian sebagai guru (dibatalkan selepas itu): setiap subjek menghasilkan RPT Kumpulan A dan B
 dengan 42 minggu mengajar berisi, semua standard diliputi, dan RPH minggu 1 dipautkan.
 
-**Belum ada:** Pendidikan Islam (ISBN 978-967-420-802-8), Bahasa Arab, dan DK Pendidikan Khas selain Bahasa Inggeris. Portal BPK menolak
+**Belum ada:** Bahasa Arab, dan DK Pendidikan Khas selain Bahasa Inggeris dan Pendidikan Islam. Portal BPK menolak
 sambungan dari pelayan pembangunan, dan salinan di Google Drive PPD Saratok disekat muat turun oleh pemiliknya.
 
 ### Pengesahan pada projek sebenar (25 Dis 2026)
