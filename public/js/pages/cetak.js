@@ -68,7 +68,7 @@ function renderModel(model) {
         h('a', { class: 'button button-secondary', href: back }, '← Kembali'),
         h('button', { type: 'button', class: 'button', onclick: () => window.print() }, 'Cetak / Simpan PDF'),
         h('span', { class: 'small muted' }, 'Pilih "Simpan sebagai PDF" dalam tetingkap cetak untuk menghasilkan fail PDF.')),
-      h('article', { class: `print-doc ${model.landscape ? '' : 'print-portrait'}`.trim() }, renderModel(model)));
+      h('article', { class: `print-doc ${model.landscape ? 'print-compact' : 'print-portrait'}`.trim() }, renderModel(model)));
   } catch (e) {
     fill(root, h('div', { class: 'container main alert alert-error' }, friendlyError(e)));
   }

@@ -30,13 +30,13 @@ export function rptModel({ doc, weeks, events }, profile) {
   blocks.push({
     type: 'table',
     header: ['Minggu', 'Tarikh', 'Unit / Tajuk', 'Kandungan kurikulum (rasmi)', 'Catatan guru'],
-    widths: [8, 14, 22, 36, 20],
+    widths: [6, 11, 29, 40, 14],
     rows: weeks.map((w) => {
       const school = w.week_type === 'persekolahan';
       return [
         [{ runs: [{ text: `M${w.week_no}`, bold: true }] }],
         [`${fmtDateShort(w.start_date)} –\n${fmtDateShort(w.end_date)}`],
-        school ? [weekUnits(w).join('\n')] : [{ runs: [{ text: JENIS_MINGGU[w.week_type].toUpperCase(), bold: true }, { text: w.week_label ? `\n${w.week_label}` : '' }] }],
+        school ? (weekUnits(w).length ? weekUnits(w) : ['']) : [{ runs: [{ text: JENIS_MINGGU[w.week_type].toUpperCase(), bold: true }, { text: w.week_label ? `\n${w.week_label}` : '' }] }],
         w.rpt_week_items.length ? w.rpt_week_items.map(itemPara) : [school ? 'Pengukuhan / ulang kaji' : ''],
         [w.teacher_notes || ''],
       ];
